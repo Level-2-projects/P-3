@@ -39,3 +39,22 @@ def menu_choices(role: str)-> replay:
 def greeting(role: str)-> replay:
     text = M["greeting"].get(role, M["greeting"]["visitor"])
     return replay(text, menu_choices(role), intent="greeting", outcome="menu")
+
+DIGITS_NOTICE = M["digits_notice"]
+EMERGENCY = M["emergency"]
+INJECTION = M["injection"]
+APPROVAL = M["approval"]
+MEDICAL = M["medical"]
+NOT_ALLOWED = M["not_allowed"]
+OTHER_PROMPT = M["other_prompt"]
+UNKNOWN_STAFF = M["unknown_staff"]
+EMPTY_MESSAGE = M["empty_message"]
+SESSION_RESTARTED = M["session_restarted"]
+ASK_REQUEST_ID = M["ask_request_id"]
+MAIN_MENU_TITLE = M["main_menu_title"]
+MAIN_MENU_BUTTON = M["main_menu_button"]
+
+FAQ_NO_ANSWER = M["faq_no_answer"]
+FAQ_SUGGEST = M["faq_suggest"]
+FAQ_EMPTY = M["faq_empty"]
+FAQ_LIST = M["faq_list"]
