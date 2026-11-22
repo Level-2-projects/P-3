@@ -1,0 +1,10 @@
+{
+  "components": {"red_cells": "كرات حمراء", "plasma": "بلازما", "platelets": "صفائح"},
+  "indications": {"anemia": "فقر دم", "bleeding": "نزيف", "surgery": "جراحة", "obstetric": "ولادة", "other": "أخرى"},
+  "priorities": {"emergency": "طوارئ", "urgent": "مستعجل", "routine": "عادي"},
+  "default_component": "red_cells",
+  "default_priority": "urgent",
+  "blood_groups": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
+  "quantity": {"min": 1, "max": null, "page_size": 6, "ui_cap": 24},
+  "hemoglobin": {"min": 1.0, "max": 25.0}
+}
