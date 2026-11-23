@@ -7,7 +7,7 @@ def strip_identifiers(text: str) -> tuple[str, bool]:
    return clean, count > 0
 
 _EMERGENCY = re.compile(
-    r"دايخ|دوخه|دوار|اغماء|اغمي|فقدت الوعي|هقع|مش قادر (?:اقف|اقوم|اتنفس|اتحرك)|نزيف|بنزف|ينزف"
+    r"دايخ|دوخه|دوار|اغماء|اغمي|فقدت الوعي|(?:^| )هقع(?: |$)|مش قادر (?:اقف|اقوم|اتنفس|اتحرك)|نزيف|بنزف|ينزف"
     r"|الم (?:شديد )?في (?:ال)?صدر|وجع (?:في )?(?:ال)?صدر|ضيق (?:في )?(?:ال)?نفس|تشنج"
     r"|\bfaint|dizz|bleed|chest pain|can ?t breathe|cannot breathe|short of breath|seizure|unconscious"
     r"|cannot stand|can ?t stand"
