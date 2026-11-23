@@ -23,8 +23,6 @@ class Settings(BaseSettings):
     quantity_max: int|None = Field(default_factory=lambda:load("options.json")["quantity"]["max"])
     quantity_page_size: int = Field(default_factory=lambda:load("options.json")["quantity"]["page_size"])
     quantity_ui_cap: int = Field(default_factory=lambda:load("options.json")["quantity"]["ui_cap"])
-    patient_hb_min: float = Field(default_factory=lambda:load("options.json")["patient"]["hb_min"])
-    patient_hb_max: float = Field(default_factory=lambda:load("options.json")["patient"]["hb_max"])
     components: dict[str,str] = _opt("components")
     indications: dict[str,str] = _opt("indications")
     
