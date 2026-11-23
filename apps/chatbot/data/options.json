@@ -30,7 +30,7 @@
   ],
   "quantity": {
     "min": 1,
-    "max": null,
+    "max": 10,
     "page_size": 6,
     "ui_cap": 24
   }
