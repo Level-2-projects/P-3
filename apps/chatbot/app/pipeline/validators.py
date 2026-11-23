@@ -27,6 +27,6 @@ def validate_request_slots(slots: dict, settings: Settings) -> str | None:
    return None
 
 def validate_indication(code: str, settings: Settings):
-    if code not in settings.indications:
+    if code in settings.indications:
         return code , None
     return None ,  ERROR_MESSAGES["indication"]
