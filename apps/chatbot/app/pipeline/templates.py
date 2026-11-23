@@ -10,7 +10,7 @@ class choice:
     value: str
 
 @dataclass
-class replay:
+class reply:
     text: str
     choices: list[choice] = field(default_factory=list)
     crads: list[dict] = field(default_factory=list)
@@ -32,13 +32,13 @@ def group_label(abo:str , rh:str)-> str:
 def component_label(setting , code:str)-> str:
     return setting.components.get(code, code)
 
-def menu_choices(role: str)-> replay:
+def menu_choices(role: str)-> reply:
     items = M["menus"].get(role, M["menus"]["visitor"])
     return [choice(label,value) for label, value in items]
 
-def greeting(role: str)-> replay:
+def greeting(role: str)-> reply:
     text = M["greeting"].get(role, M["greeting"]["visitor"])
-    return replay(text, menu_choices(role), intent="greeting", outcome="menu")
+    return reply(text, menu_choices(role), intent="greeting", outcome="menu")
 
 DIGITS_NOTICE = M["digits_notice"]
 EMERGENCY = M["emergency"]
