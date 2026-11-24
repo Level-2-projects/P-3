@@ -69,7 +69,36 @@ class RequestFlow :
     def __init__(self,settings:Settings, session:Session):
         self.settings = settings
         self.s = session
+
+    def _complete(self) -> bool:
+        return not v.missing_request_slots(self.s.slots)
+
+    def render(self, note: str = "") -> reply:
+        if self.s.step in ("confirm", "details", "indication") and not self._complete():
+            self.s.editing = False
+            self.s.step = self._next_step()  
+        step = self.s.step
+        text, choices, expects_text, extra_cards = getattr(self, f"_view_{step}")()
+        if note:
+            text = f"{note}\n\n{text}"
+        if step not in ("component", "confirm", "edit") and step in _BACK:
+            choices.append(choice(B["back"], "req:back"))
+        if step == "edit":
+            choices.append(choice(B["back_to_summary"], "req:summary"))
+        choices.append(choice(B["cancel"], "req:cancel"))
+        flow = {"name": "request", "step": step, "step_no": _STEP_NO[step], "steps_total": _STEPS_TOTAL}
+        return reply(text, choices, extra_cards, expects_text=expects_text, flow=flow,
+                     intent="new_request", outcome=f"flow:{step}") 
         
+    def _next_step(self) -> str:
+        if self.s.editing and self.s.step not in ("details", "indication"):
+            self.s.editing = False
+            return "confirm"
+        missing = v.missing_request_slots(self.s.slots)
+        if missing:
+            return _STEP_OF_SLOT[missing[0]]
+        return "confirm" if self.s.details_seen else "details"
+              
     def start(self, note: str = "")-> reply:
         self.s.reset_flow()
         self.s.flow = "request"
@@ -148,3 +177,94 @@ class RequestFlow :
         self.s.editing = True
         self.s.step = step
         return self.render()
+    
+    def progress(self, step: str)-> str:
+        return FLOW["progress"].format(n = _STEP_NO[step], total = _STEPS_TOTAL)
+    
+    def _view_component(self):
+        current = self.s.slots.get("component")
+        choices = []
+        for code , label in self.settings.components.items():
+            tag = B["default_tag"] if code == t.DEFAULT_COMPONENT else ""
+            mark = "✔ " if code == current else ""
+            choices.append(choice(f"{mark}{label}{tag}", f"req:compnent={code}"))
+        return self._progress("component") + Q["component"] , choices, False , []
+    
+    def _view_group(self):
+        current = self.s.slots.get("blood_group")
+        choices = []
+        for g in GROUP_ORDER:
+            mark = "✔ " if g == current else ""
+            choices.append(choice(f"{mark}{t.group_label(g[:-1], g[-1])}", f"req:group={g}"))
+        return self._progress("group") + Q["group"], choices, False, []
+
+    def _view_quantity(self):
+        size = self.settings.quantity_page_size
+        cap = self.settings.quantity_max or self.settings.quantity_ui_cap
+        first = self.settings.quantity_min + (self.s.qty_page - 1) * size
+        last = min(first + size -1 , cap)
+        current = self.s.slots.get("quantity")
+        choices = []
+        for n in range(first, last+1):
+            mark = "✔ " if n == current else ""
+            choices.append(choice(f"{mark}{n}", f"req:qty={n}"))
+        if self.s.qty_page > 1:
+            choices.append(choice(B["less"], f"req:qty_page={self.s.qty_page - 1}"))
+        if last < cap:
+            choices.append(choice(B["more"], f"req:qty_page={self.s.qty_page + 1}"))
+        text = self._progress("quantity") + Q["quantity"]
+        return text, choices, False, []
+   
+    def _view_priority(self):
+        current = self.s.slots.get("priority")
+        choices = []
+        for code, label in t.PRIORITY_LABELS.items():
+            tag = B["default_tag"] if code == t.DEFAULT_PRIORITY else ""
+            mark = "✔ " if code == current else ""
+            choices.append(choice(f"{mark}{label}{tag}", f"req:priority={code}"))
+        return self._progress("priority") + Q["priority"], choices, False, []
+
+    def _view_details(self):
+        added = self._optional_lines()
+        text = self._progress("details") + Q["details"]
+        if added:
+            text += "\n" + "\n".join(added)
+        choices = [
+            choice(B["continue"], "req:details=skip"),
+            choice(B["indication"], "req:details=indication"),
+        ]
+        return text, choices, False, []
+
+    def _view_indication(self):
+        choices = [choice(label, f"req:indication={code}") for code, label in self.settings.indications.items()]
+        choices.append(choice(B["skip"], "req:indication=skip"))
+        return Q["indication"], choices, False, []
+
+    def _view_edit(self):
+        choices = [choice(label, f"req:edit={field}") for label, field in _EDIT_FIELDS]
+        return Q["edit"], choices, False, []
+
+    def _view_confirm(self):
+        sl = self.s.slots
+        lines = [
+            SUM["title"],
+            f"• {SUM['component']}: {t.component_label(self.settings, sl['component'])}",
+            f"• {SUM['group']}: {t.group_label(sl['blood_group'][:-1], sl['blood_group'][-1])}",
+            f"• {SUM['quantity']}: {sl['quantity']}",
+            f"• {SUM['priority']}: {t.PRIORITY_LABELS[sl['priority']]}",
+            *self._optional_lines(),
+            "",
+            SUM["note"],
+            SUM["card_hint"],
+        ]
+        choices = [choice(B["edit"], "req:edit"), choice(B["new_request"], "menu:new_request"),
+                   choice(B["main_menu"], "menu:main")]
+        return "\n".join(lines), choices, False, [open_draft(self.s.role, sl)]
+
+    def _optional_lines(self) -> list[str]:
+        sl = self.s.slots
+        out = []
+        if sl.get("indication"):
+            out.append(f"• {SUM['indication']}: {self.settings.indications[sl['indication']]}")
+        return out
+         
