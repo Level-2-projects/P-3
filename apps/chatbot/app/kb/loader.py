@@ -1,13 +1,11 @@
 import json
 import re
 from typing import Any
-
 from ..data import DATA_DIR
 from ..settings import Settings
 from .index import Article, KbIndex
 
 _SPLIT = re.compile(r"[,،;|\n]+")
-
 
 def _keywords(value: Any) -> list[str]:
     if value is None:
@@ -15,7 +13,6 @@ def _keywords(value: Any) -> list[str]:
     if isinstance(value, (list, tuple)):
         return [str(v).strip() for v in value if str(v).strip()]
     return [p.strip() for p in _SPLIT.split(str(value)) if p.strip()]
-
 
 def article_from_row(row: dict) -> Article | None:
     status = row.get("status")
@@ -34,7 +31,6 @@ def article_from_row(row: dict) -> Article | None:
         published_at=str(published)[:10] if published else None,
     )
 
-
 def load_articles(path: str | None = None) -> list[Article]:
     with open(path or DATA_DIR / "faq.json", encoding="utf-8") as f:
         rows = json.load(f)
@@ -42,13 +38,10 @@ def load_articles(path: str | None = None) -> list[Article]:
 
 
 class KbProvider:
-    
-
     def __init__(self, settings: Settings, articles: list[Article] | None = None):
         self._settings = settings
         self._articles = articles
         self._index: KbIndex | None = None
-
     def get(self) -> KbIndex:
         if self._index is None:
             s = self._settings
