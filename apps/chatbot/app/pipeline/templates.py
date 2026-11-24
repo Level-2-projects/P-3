@@ -32,13 +32,13 @@ def group_label(abo:str , rh:str)-> str:
 def component_label(setting , code:str)-> str:
     return setting.components.get(code, code)
 
-def menu_choices(role: str)-> Reply:
+def menu_choices(role: str)-> list[Choice]:
     items = M["menus"].get(role, M["menus"]["visitor"])
     return [Choice(label,value) for label, value in items]
 
 def greeting(role: str)-> Reply:
     text = M["greetings"].get(role, M["greetings"]["visitor"])
-    return Reply(text, menu_choices(role), intent="greetings", outcome="menu")
+    return Reply(text, menu_choices(role), intent="greeting", outcome="menu")
 
 DIGITS_NOTICE = M["digits_notice"]
 EMERGENCY = M["emergency"]
