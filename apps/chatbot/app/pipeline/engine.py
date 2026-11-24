@@ -60,7 +60,7 @@ def _resume (ctx: Context)-> Reply:
     if ctx.session.flow == "request":
         return RequestFlow(ctx.settings, ctx.session).render()
     if ctx.session.awaiting:
-        return reply (t.ASK_REQUEST_ID, expects_text=True,intent=ctx.session.awaiting, outcome="prompt")
+        return Reply (t.ASK_REQUEST_ID, expects_text=True,intent=ctx.session.awaiting, outcome="prompt")
     return Reply(t.EMPTY_MESSAGE, intent="empty",outcome="menu")    
 
 def _approvals_card(role: str) -> list[dict]:
@@ -128,7 +128,7 @@ def _centers(ctx: Context) -> Reply:
         reply.query["params"]["location"] = ctx.location
     return reply
 
-def _on_choice(ctx: Context) ->reply:
+def _on_choice(ctx: Context)-> Reply:
     kind, _, arg = ctx.choice.partition(":")
     allowed = INTENTS_BY_ROLE.get(ctx.role, frozenset())
     if kind == "menu":

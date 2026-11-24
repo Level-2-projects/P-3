@@ -7,7 +7,7 @@ ALLOWED_PRIORITIES = set(OPTIONS["priorities"])
 ERROR_MESSAGES = M["errors"]
 
 def missing_request_slots(slots: dict) -> list[str]:
-    return [name for name in REQUIRED_REQUEST_SLOTS is None ]
+    return [name for name in REQUIRED_REQUEST_SLOTS if slots.get(name) is None]
 
 def validate_request_slots(slots: dict, settings: Settings) -> str | None:
    if slots.get("component") is not None and slots["component"] not in settings.components:
