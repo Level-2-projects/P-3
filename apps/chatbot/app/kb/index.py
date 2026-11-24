@@ -48,4 +48,34 @@ class KbIndex:
         for i , art in enumerate(articles):
             for phrase in [art.question, *art.keywords]:
                 text = normalize(phrase)
+                if text :
+                    self._phrases.append(text)
+                    self._owner.append(i)
+        self.vocabulary: set[str] = {w for p in self._phrases for w in p.split()}
+        self._vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), sublinear_tf=True, preprocessor=_prepare)
+        self._matrix = self._vectorizer.fit_transform(self._phrases) if self._phrases else None
+    def by_id (self, article_id: str)-> Article | None:
+        return self._by_id.get(str(article_id))
                 
+    def search(self, normalized_query: str)-> SearchResult:
+        if self._matrix is None or not normalized_query:
+            return SearchResult(None, 0.0, 0.0, [])
+        scores = cosine_similarity(self._vectorizer.transform([normalized_query]), self._matrix)[0]   
+        per_article: dict[int, float] = {}
+        for i ,s in zip(self._owner, scores):
+              per_article[i] = max(float(s), per_article.get(i, 0.0))
+        ranked = sorted(per_article.items(), key=lambda kv: kv[1], reverse=True)
+        suggestions = [self.articles[i] for i, s in ranked[: self.suggestion_count]
+                       if s > 0.1 and self._shares_word(normalized_query, i)]  # مفيش اقتراح مالوش علاقة
+        best_i, best = ranked[0]
+        second = ranked[1][1] if len(ranked) > 1 else 0.0
+        margin = best - second
+        ok = best >= self.min_score and margin >= self.min_margin and self._shares_word(normalized_query, best_i)
+        return SearchResult(self.articles[best_i] if ok else None, best, margin, suggestions)
+
+    def _shares_word(self, normalized_query: str, article_idx: int) -> bool:
+        query_words = _content_words(normalized_query)
+        return any(i == article_idx and query_words & _content_words(p) for i, p in zip(self._owner, self._phrases))
+        
+        
+              
