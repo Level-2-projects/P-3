@@ -1,5 +1,5 @@
 import re 
-def normalize_text(text):
+def normalize(text):
     text = re.sub(r"[\u064B-\u0652]","",text)
     text = re.sub(r"[آإأ]","ا",text)
     text = re.sub(r"[ً-ْـ]", "", text)
