@@ -7,7 +7,7 @@ ALLOWED_PRIORITIES = set(OPTIONS["priorities"])
 ERROR_MESSAGES = M["errors"]
 
 def missing_request_slots(slots: dict) -> list[str]:
-    return [name for name in REQUIRED_REQUEST_SLOTS if not slots.get(name)]
+    return [name for name in REQUIRED_REQUEST_SLOTS is None ]
 
 def validate_request_slots(slots: dict, settings: Settings) -> str | None:
    if slots.get("component") is not None and slots["component"] not in settings.components:
@@ -19,8 +19,8 @@ def validate_request_slots(slots: dict, settings: Settings) -> str | None:
    if slots.get("quantity") is not None:
        try:
             quantity = int(slots["quantity"])
-       except ValueError:
-            return ERROR_MESSAGES["quantity_message"]
+       except (TypeError, ValueError):
+            return ERROR_MESSAGES["quantity_number"]
        low , high = settings.quantity_min, settings.quantity_max
        if quantity < low or (high is not None and quantity > high):
             return ERROR_MESSAGES["quantity_range"].format(min=low, max=high) if high is not None else ERROR_MESSAGES["quantity_min"].format(min=low) 

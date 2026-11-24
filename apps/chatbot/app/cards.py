@@ -3,7 +3,7 @@ ALLOWED_SCREENS =("approvals","offers","inbox_requests","inventory")
 
 CARDS_BY_ROLE : dict[str, frozenset[str]] = {
     "treating_doctor": frozenset({"open_draft","approve_offer","open_screen"}),
-    "ward_nurse": frozenset({"open_screen"}),
+    "ward_nurse": frozenset({"open_draft"}),
     "blood_bank_manager": frozenset({"open_screen"}),
 }
 class CardNotAllowed(Exception):

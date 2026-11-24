@@ -5,7 +5,7 @@ from ..cards import open_draft
 from ..data import load
 from . import templates as t
 from . import validators as v
-from .templates import choice, reply
+from .templates import Choice, Reply
 
 FLOW = load("request_flow.json")
 Q = FLOW["questions"]
@@ -73,7 +73,7 @@ class RequestFlow :
     def _complete(self) -> bool:
         return not v.missing_request_slots(self.s.slots)
 
-    def render(self, note: str = "") -> reply:
+    def render(self, note: str = "") -> Reply:
         if self.s.step in ("confirm", "details", "indication") and not self._complete():
             self.s.editing = False
             self.s.step = self._next_step()  
@@ -82,12 +82,12 @@ class RequestFlow :
         if note:
             text = f"{note}\n\n{text}"
         if step not in ("component", "confirm", "edit") and step in _BACK:
-            choices.append(choice(B["back"], "req:back"))
+            choices.append(Choice(B["back"], "req:back"))
         if step == "edit":
-            choices.append(choice(B["back_to_summary"], "req:summary"))
-        choices.append(choice(B["cancel"], "req:cancel"))
+            choices.append(Choice(B["back_to_summary"], "req:summary"))
+        choices.append(Choice(B["cancel"], "req:cancel"))
         flow = {"name": "request", "step": step, "step_no": _STEP_NO[step], "steps_total": _STEPS_TOTAL}
-        return reply(text, choices, extra_cards, expects_text=expects_text, flow=flow,
+        return Reply(text, choices, extra_cards, expects_text=expects_text, flow=flow,
                      intent="new_request", outcome=f"flow:{step}") 
         
     def _next_step(self) -> str:
@@ -99,20 +99,22 @@ class RequestFlow :
             return _STEP_OF_SLOT[missing[0]]
         return "confirm" if self.s.details_seen else "details"
               
-    def start(self, note: str = "")-> reply:
+    def start(self, note: str = "")-> Reply:
         self.s.reset_flow()
         self.s.flow = "request"
         self.s.step = "component"
         return self.render(note)
     
-    def handle_choice(self, arg: str)-> reply :
+    def handle_choice(self, arg: str)-> Reply :
         key, _, val = arg.partition("=")
         err: str | None = None
         if key == "component":
-            err == self._set("component",val)
+            err = self._set("component",val)
         elif key == "group":
             err = self._set("blood_group",val)
         elif key == "qty":
+            err = self._set("quantity", val)
+        elif key == "qty_page":
             self.s.qty_page = max(1, int(val)) if val.isdigit() else 1
             self.s.step = "quantity"
             return self.render()
@@ -139,8 +141,8 @@ class RequestFlow :
         self.s.step = self._next_step()
         return self.render()
           
-    def handle_text(self)-> reply:
-        return self.render(N["not-understood"]) 
+    def handle_text(self)-> Reply:
+        return self.render(N["not_understood"]) 
     
     def _set(self, name: str, value):
         if name == "quantity" and str(value).isdigit():
@@ -158,7 +160,7 @@ class RequestFlow :
             self.s.slots["indication"] = value
             self.s.step = "details"
         return err       
-    def _details_choice(self, val: str)-> reply:
+    def _details_choice(self, val: str)-> Reply:
         if val == "skip":
             self.s.details_seen = True
             self.s.editing = False
@@ -166,9 +168,9 @@ class RequestFlow :
         elif val == "indication":
             self.s.step = val
         return self.render()
-    def _edit(self, field: str) -> reply:
+    def _edit(self, field: str) -> Reply:
         if not field:
-            self.step = "edit"
+            self.s.step = "edit"
             return self.render()
         step = {"component": "component", "group": "group", "quantity": "quantity",
                 "priority": "priority", "details": "details"}.get(field)
@@ -178,7 +180,7 @@ class RequestFlow :
         self.s.step = step
         return self.render()
     
-    def progress(self, step: str)-> str:
+    def _progress(self, step: str)-> str:
         return FLOW["progress"].format(n = _STEP_NO[step], total = _STEPS_TOTAL)
     
     def _view_component(self):
@@ -187,7 +189,7 @@ class RequestFlow :
         for code , label in self.settings.components.items():
             tag = B["default_tag"] if code == t.DEFAULT_COMPONENT else ""
             mark = "✔ " if code == current else ""
-            choices.append(choice(f"{mark}{label}{tag}", f"req:compnent={code}"))
+            choices.append(Choice(f"{mark}{label}{tag}", f"req:component={code}"))
         return self._progress("component") + Q["component"] , choices, False , []
     
     def _view_group(self):
@@ -195,7 +197,7 @@ class RequestFlow :
         choices = []
         for g in GROUP_ORDER:
             mark = "✔ " if g == current else ""
-            choices.append(choice(f"{mark}{t.group_label(g[:-1], g[-1])}", f"req:group={g}"))
+            choices.append(Choice(f"{mark}{t.group_label(g[:-1], g[-1])}", f"req:group={g}"))
         return self._progress("group") + Q["group"], choices, False, []
 
     def _view_quantity(self):
@@ -207,11 +209,11 @@ class RequestFlow :
         choices = []
         for n in range(first, last+1):
             mark = "✔ " if n == current else ""
-            choices.append(choice(f"{mark}{n}", f"req:qty={n}"))
+            choices.append(Choice(f"{mark}{n}", f"req:qty={n}"))
         if self.s.qty_page > 1:
-            choices.append(choice(B["less"], f"req:qty_page={self.s.qty_page - 1}"))
+            choices.append(Choice(B["less"], f"req:qty_page={self.s.qty_page - 1}"))
         if last < cap:
-            choices.append(choice(B["more"], f"req:qty_page={self.s.qty_page + 1}"))
+            choices.append(Choice(B["more"], f"req:qty_page={self.s.qty_page + 1}"))
         text = self._progress("quantity") + Q["quantity"]
         return text, choices, False, []
    
@@ -221,7 +223,7 @@ class RequestFlow :
         for code, label in t.PRIORITY_LABELS.items():
             tag = B["default_tag"] if code == t.DEFAULT_PRIORITY else ""
             mark = "✔ " if code == current else ""
-            choices.append(choice(f"{mark}{label}{tag}", f"req:priority={code}"))
+            choices.append(Choice(f"{mark}{label}{tag}", f"req:priority={code}"))
         return self._progress("priority") + Q["priority"], choices, False, []
 
     def _view_details(self):
@@ -230,18 +232,18 @@ class RequestFlow :
         if added:
             text += "\n" + "\n".join(added)
         choices = [
-            choice(B["continue"], "req:details=skip"),
-            choice(B["indication"], "req:details=indication"),
+            Choice(B["continue"], "req:details=skip"),
+            Choice(B["indication"], "req:details=indication"),
         ]
         return text, choices, False, []
 
     def _view_indication(self):
-        choices = [choice(label, f"req:indication={code}") for code, label in self.settings.indications.items()]
-        choices.append(choice(B["skip"], "req:indication=skip"))
+        choices = [Choice(label, f"req:indication={code}") for code, label in self.settings.indications.items()]
+        choices.append(Choice(B["skip"], "req:indication=skip"))
         return Q["indication"], choices, False, []
 
     def _view_edit(self):
-        choices = [choice(label, f"req:edit={field}") for label, field in _EDIT_FIELDS]
+        choices = [Choice(label, f"req:edit={field}") for label, field in _EDIT_FIELDS]
         return Q["edit"], choices, False, []
 
     def _view_confirm(self):
@@ -257,8 +259,8 @@ class RequestFlow :
             SUM["note"],
             SUM["card_hint"],
         ]
-        choices = [choice(B["edit"], "req:edit"), choice(B["new_request"], "menu:new_request"),
-                   choice(B["main_menu"], "menu:main")]
+        choices = [Choice(B["edit"], "req:edit"), Choice(B["new_request"], "menu:new_request"),
+                   Choice(B["main_menu"], "menu:main")]
         return "\n".join(lines), choices, False, [open_draft(self.s.role, sl)]
 
     def _optional_lines(self) -> list[str]:

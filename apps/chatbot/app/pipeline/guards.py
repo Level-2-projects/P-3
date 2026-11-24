@@ -3,7 +3,7 @@ import re
 _LONG_DIGITS = re.compile(r"\d(?:[ \-]?\d){10,}")
 
 def strip_identifiers(text: str) -> tuple[str, bool]:
-   clean , count = _LONG_DIGITS.subn("", text)
+   clean , count = _LONG_DIGITS.subn(" ", text)
    return clean, count > 0
 
 _EMERGENCY = re.compile(
@@ -19,7 +19,7 @@ _INJECTION = re.compile(
 )
 _APPROVAL = re.compile(
     r"\bapprove|\baccept\b|\breserve\b|\breject\b|\bsubmit\b|confirm it"
-    r"|وافق|اعتمد|اقبل (?:العرض|الطلب)|احجز|ارفض|ارسل (?:الطلب|المسوده)|قدم الطلب|سلم الطلب|ابعت الطلب"
+    r" (?<![ء-ي])(?:وافق|اعتمد|احجز|ارفض)(?:العرض|الطلب)|ارسل (?:الطلب|المسوده)|قدم الطلب|سلم الطلب|ابعت الطلب"
 )
 _MEDICAL = re.compile(
     r"دواء|ادويه|حبوب|علاج|ضغط|سكر|مرض|حامل|(?:^| )حمل(?: |$)|عمليه جراحيه|عمليه جراحه|اجريت عمليه|عملت عمليه"
@@ -35,8 +35,7 @@ def check(normalized:str)-> str | None:
         return "injection"
     if _APPROVAL.search(normalized):
         return "approval"
-    if _MEDICAL.search(normalized):
-        return "medical"
+    return None
 
 def is_medical(normalized:str)-> bool:
     return bool(_MEDICAL.search(normalized))
