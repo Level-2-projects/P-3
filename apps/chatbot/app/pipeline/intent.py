@@ -10,7 +10,7 @@ _ROLE_ALIASES = {
     "manager": "blood_bank_manager",
 }
 
-def noramlize_role(raw:str | None)-> str:
+def normalize_role(raw:str | None)-> str:
     if not raw:
         return "visitor"
     return _ROLE_ALIASES.get(str(raw).strip().lower(), "other_staff")
