@@ -57,12 +57,15 @@ def extract(normalized: str)-> dict:
             break
     return found
 
-_STEP_NO = {"component": 1, "group": 2, "quantity": 3, "priority": 4,
-            "details": 5, "indication": 5, "confirm": 5, "edit": 5}
-_STEPS_TOTAL = 5
+
 _BACK = {"group": "component", "quantity": "group", "priority": "quantity",
+         "patient_id": "priority", "patient_name": "patient_id",
          "details": "priority", "indication": "details"}
-_STEP_OF_SLOT = {"component": "component", "blood_group": "group", "quantity": "quantity", "priority": "priority"}
+
+_STEP_OF_SLOT = {"component": "component", "blood_group": "group", "quantity": "quantity",
+                 "priority": "priority", "patient_national_id": "patient_id",
+                 "patient_name": "patient_name"}
+
 _EDIT_FIELDS = tuple((label, field) for label, field in FLOW["edit_fields"])
 
 class RequestFlow :
@@ -71,8 +74,7 @@ class RequestFlow :
         self.s = session
 
     def _complete(self) -> bool:
-        return not v.missing_request_slots(self.s.slots)
-
+        return not v.missing_request_slots(self.s.slots, self.s.role)
     def render(self, note: str = "") -> Reply:
         if self.s.step in ("confirm", "details", "indication") and not self._complete():
             self.s.editing = False
@@ -86,7 +88,8 @@ class RequestFlow :
         if step == "edit":
             choices.append(Choice(B["back_to_summary"], "req:summary"))
         choices.append(Choice(B["cancel"], "req:cancel"))
-        flow = {"name": "request", "step": step, "step_no": _STEP_NO[step], "steps_total": _STEPS_TOTAL}
+        n, total = self._step_no(step)
+        flow = {"name": "request", "step": step, "step_no": n, "steps_total": total}
         return Reply(text, choices, extra_cards, expects_text=expects_text, flow=flow,
                      intent="new_request", outcome=f"flow:{step}") 
         
@@ -94,7 +97,7 @@ class RequestFlow :
         if self.s.editing and self.s.step not in ("details", "indication"):
             self.s.editing = False
             return "confirm"
-        missing = v.missing_request_slots(self.s.slots)
+        missing = v.missing_request_slots(self.s.slots, self.s.role)
         if missing:
             return _STEP_OF_SLOT[missing[0]]
         return "confirm" if self.s.details_seen else "details"
@@ -128,7 +131,7 @@ class RequestFlow :
             return self._edit(val)
         elif key == "back":
             self.s.editing = False
-            self.s.step = _BACK.get(self.s.step, "component")
+            self.s.step = self._back_step()
             return self.render()
         elif key == "summary":
             self.s.editing = False
@@ -141,8 +144,34 @@ class RequestFlow :
         self.s.step = self._next_step()
         return self.render()
           
-    def handle_text(self)-> Reply:
-        return self.render(N["not_understood"]) 
+    def handle_text(self, text: str = "") -> Reply:
+        if self.s.step == "patient_id":
+            value, err = v.validate_national_id(text)
+            if err:
+                return self.render(err)
+            self.s.slots["patient_national_id"] = value
+        elif self.s.step == "patient_name":
+            value, err = v.validate_patient_name(text)
+            if err:
+                return self.render(err)
+            self.s.slots["patient_name"] = value
+        else:
+            return self.render(N["not_understood"])
+        self.s.step = self._next_step()
+        return self.render()
+
+    def _back_step(self) -> str:
+        if self.s.step == "details" and self.s.role == "treating_doctor":
+            return "patient_name"
+        return _BACK.get(self.s.step, "component")
+
+    def _step_no(self, step: str):
+        order = ["component", "group", "quantity", "priority"]
+        if self.s.role == "treating_doctor":
+            order += ["patient_id", "patient_name"]
+        order.append("details")
+        key = {"indication": "details", "confirm": "details", "edit": "details"}.get(step, step)
+        return order.index(key) + 1, len(order) 
     
     def _set(self, name: str, value):
         if name == "quantity" and str(value).isdigit():
@@ -173,7 +202,8 @@ class RequestFlow :
             self.s.step = "edit"
             return self.render()
         step = {"component": "component", "group": "group", "quantity": "quantity",
-                "priority": "priority", "details": "details"}.get(field)
+                "priority": "priority", "details": "details",
+                "patient_id": "patient_id", "patient_name": "patient_name"}.get(field)
         if step is None:
             return self.render(N["unknown_choice"])
         self.s.editing = True
@@ -181,7 +211,8 @@ class RequestFlow :
         return self.render()
     
     def _progress(self, step: str)-> str:
-        return FLOW["progress"].format(n = _STEP_NO[step], total = _STEPS_TOTAL)
+        n, total = self._step_no(step)
+        return FLOW["progress"].format(n=n, total=total)
     
     def _view_component(self):
         current = self.s.slots.get("component")
@@ -225,7 +256,12 @@ class RequestFlow :
             mark = "✔ " if code == current else ""
             choices.append(Choice(f"{mark}{label}{tag}", f"req:priority={code}"))
         return self._progress("priority") + Q["priority"], choices, False, []
+    def _view_patient_id(self):
+        return self._progress("patient_id") + Q["patient_id"], [], True, []
 
+    def _view_patient_name(self):
+        return self._progress("patient_name") + Q["patient_name"], [], True, []
+    
     def _view_details(self):
         added = self._optional_lines()
         text = self._progress("details") + Q["details"]
@@ -254,6 +290,7 @@ class RequestFlow :
             f"• {SUM['group']}: {t.group_label(sl['blood_group'][:-1], sl['blood_group'][-1])}",
             f"• {SUM['quantity']}: {sl['quantity']}",
             f"• {SUM['priority']}: {t.PRIORITY_LABELS[sl['priority']]}",
+            *self._patient_lines(),
             *self._optional_lines(),
             "",
             SUM["note"],
@@ -262,7 +299,13 @@ class RequestFlow :
         choices = [Choice(B["edit"], "req:edit"), Choice(B["new_request"], "menu:new_request"),
                    Choice(B["main_menu"], "menu:main")]
         return "\n".join(lines), choices, False, [open_draft(self.s.role, sl)]
-
+    def _patient_lines(self) -> list[str]:
+        sl = self.s.slots
+        if not sl.get("patient_national_id"):
+            return []
+        masked = "*" * 10 + sl["patient_national_id"][-4:]
+        return [f"• {SUM['patient_name']}: {sl['patient_name']}", f"• {SUM['patient_id']}: {masked}"]
+    
     def _optional_lines(self) -> list[str]:
         sl = self.s.slots
         out = []
