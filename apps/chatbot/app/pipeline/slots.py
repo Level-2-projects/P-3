@@ -279,7 +279,8 @@ class RequestFlow :
         return Q["indication"], choices, False, []
 
     def _view_edit(self):
-        choices = [Choice(label, f"req:edit={field}") for label, field in _EDIT_FIELDS]
+        choices = [Choice(label, f"req:edit={field}") for label, field in _EDIT_FIELDS
+           if self.s.role == "treating_doctor" or not field.startswith("patient")]
         return Q["edit"], choices, False, []
 
     def _view_confirm(self):
