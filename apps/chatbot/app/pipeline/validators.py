@@ -1,13 +1,22 @@
 from ..settings import Settings
 from .templates import M, OPTIONS
+from .normalize import normalize
+import re
+
 
 REQUIRED_REQUEST_SLOTS = ("component","blood_group","quantity","priority")
+PATIENT_SLOTS = ("patient_national_id", "patient_name")
 ALLOWED_GROUPS = set(OPTIONS["blood_groups"])
 ALLOWED_PRIORITIES = set(OPTIONS["priorities"])
 ERROR_MESSAGES = M["errors"]
 
-def missing_request_slots(slots: dict) -> list[str]:
-    return [name for name in REQUIRED_REQUEST_SLOTS if slots.get(name) is None]
+def required_slots(role: str = "") -> tuple:
+    if role == "treating_doctor":
+        return REQUIRED_REQUEST_SLOTS + PATIENT_SLOTS
+    return REQUIRED_REQUEST_SLOTS
+
+def missing_request_slots(slots: dict, role: str = "") -> list[str]:
+    return [name for name in required_slots(role) if slots.get(name) is None]
 
 def validate_request_slots(slots: dict, settings: Settings) -> str | None:
    if slots.get("component") is not None and slots["component"] not in settings.components:
@@ -30,3 +39,15 @@ def validate_indication(code: str, settings: Settings):
     if code in settings.indications:
         return code , None
     return None ,  ERROR_MESSAGES["indication"]
+
+def validate_national_id(text: str):
+    digits = normalize(text).replace(" ", "").replace("-", "")
+    if digits.isdigit() and len(digits) == 14:
+        return digits, None
+    return None, ERROR_MESSAGES["national_id"]
+
+def validate_patient_name(text: str):
+    name = " ".join(text.split())
+    if re.fullmatch(r"[ء-يa-zA-Z ]{3,60}", name) and len(name.split()) >= 2:
+        return name, None
+    return None, ERROR_MESSAGES["patient_name"]
