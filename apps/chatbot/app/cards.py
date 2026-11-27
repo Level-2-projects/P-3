@@ -30,6 +30,11 @@ def open_draft(role:str,slots:dict)-> dict:
     }
     if slots.get("indication") is not None:
         params["indication"] = slots["indication"]
+        
+    if slots.get("patient_national_id"):
+        params["patient_national_id"] = slots["patient_national_id"]
+        params["patient_name"] = slots["patient_name"]    
+        
     return _bild(role,"open_draft","افتح المسودة على شاشة المراجعة",params)
 
 def approve_offer(role:str, offer_id:str,label:str)-> dict:
