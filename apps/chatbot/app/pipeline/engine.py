@@ -45,6 +45,15 @@ def _finish(reply: Reply, role: str)-> Reply:
     return reply
 
 def _on_message(ctx: Context)-> Reply:
+    s = ctx.session
+    if s.flow == "request" and s.step in ("patient_id", "patient_name"):
+        hit = guards.check(normalize(ctx.message))
+        if hit:
+            reply = _guard_reply(ctx, hit)
+        else:
+            reply = RequestFlow(ctx.settings, s).handle_text(ctx.message)
+        reply.log_text = ""
+        return reply
     norm , found_digits = guards.strip_identifiers(normalize(ctx.message))    
     if not norm :
         reply = _resume(ctx)
@@ -77,7 +86,7 @@ def _answer_text(ctx: Context, norm: str, clean: str) -> Reply:
     if hit:
         return _guard_reply(ctx, hit)
     if s.flow == "request":
-        return RequestFlow(ctx.settings, s).handle_text()
+        return RequestFlow(ctx.settings, s).handle_text(norm)
     if s.awaiting: 
         m = _NUMBER.search(norm)
         if not m:
