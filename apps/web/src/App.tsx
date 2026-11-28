@@ -1,20 +1,10 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { Home } from './pages/Home';
-import { Login } from './pages/Login';
+import { BrowserRouter } from 'react-router-dom';
+import { AppRoutes } from './general/routes/AppRoutes';
 
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* البوابة العامة للمتبرعين (عربي RTL) */}
-        <Route path="/" element={<Home />} />
-
-        {/* بوابة دخول الموظفين والأطباء (إنجليزي LTR) */}
-        <Route path="/login" element={<Login />} />
-
-        {/* أي مسار غير معروف يرجع للرئيسية */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

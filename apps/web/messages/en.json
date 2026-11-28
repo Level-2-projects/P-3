@@ -1,26 +1,80 @@
 {
-  "common": {
-    "brandName": "BloodNet",
-    "serviceSubtitle": "National Blood Transfusion Services",
-    "logoAlt": "BloodNet Logo",
-    "ministryEmblemAlt": "Ministry of Health and Population Emblem"
+  "brandName": "BloodNet",
+  "chatbot": {
+    "buttonTitle": "AI agent",
+    "alt": "chat boot icon"
   },
-  "auth": {
-    "portalSubtitle": "Clinical Staff & Medical Portal",
-    "emailLabel": "Institutional Email",
-    "emailPlaceholder": "staff.name@bloodnet.gov.eg",
-    "passwordLabel": "Password",
-    "passwordPlaceholder": "Enter workstation password",
-    "togglePasswordAria": "Toggle password visibility",
-    "togglePasswordTitle": "Toggle visibility to prevent fatigue-induced input errors",
-    "lockoutTitle": "Security Notice: 2 attempts remaining",
-    "lockoutMessage": "Workstations temporarily lock for 15 minutes after 5 consecutive failed attempts. Contact facility supervisor or IT desk to reset early.",
-    "signInButton": "Sign In",
-    "signingIn": "Signing in…",
-    "signInError": "Unable to sign in. Check your credentials and try again.",
-    "signInSuccess": "Signed in successfully.",
-    "enterKeyHint": "Enter",
-    "donorPrompt": "Are you a voluntary donor?",
-    "donorPortalLink": "Go to the public portal & center locator →"
+  "Login": {
+    "common": {
+      "brandName": "BloodNet",
+      "serviceSubtitle": "National Blood Transfusion Services",
+      "logoAlt": "BloodNet Logo",
+      "ministryEmblemAlt": "Ministry of Health and Population Emblem"
+    },
+    "auth": {
+      "portalSubtitle": "Clinical Staff & Medical Portal",
+      "emailLabel": "Institutional Email",
+      "emailPlaceholder": "staff.name@bloodnet.gov.eg",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter workstation password",
+      "togglePasswordAria": "Toggle password visibility",
+      "togglePasswordTitle": "Toggle visibility to prevent fatigue-induced input errors",
+      "lockoutTitle": "Security Notice: 2 attempts remaining",
+      "lockoutMessage": "Workstations temporarily lock for 15 minutes after 5 consecutive failed attempts. Contact facility supervisor or IT desk to reset early.",
+      "signInButton": "Sign In",
+      "signingIn": "Signing in…",
+      "signInError": "Unable to sign in. Check your credentials and try again.",
+      "signInSuccess": "Signed in successfully.",
+      "enterKeyHint": "Enter",
+      "donorPrompt": "Are you a voluntary donor?",
+      "donorPortalLink": "Go to the public portal & center locator →"
+    }
+  },
+  "generalHeader": {
+    "ministryTitle": "Ministry of Health and Population-Egypt",
+    "ministryCrestAlt": "ministry of health and population emblem icon",
+    "systemLogoAlt": "BloodNet icon logo",
+    "navCenters": "main centers",
+    "navArticles": "articles",
+    "devStaffLink": "for development purposes only",
+    "devrequestLink": "requests for development purposes only"
+  },
+  "generalFooter": {
+    "copyright": "جميع الحقوق محفوظة © 2026  (BloodNet) - وزارة الصحة والسكان - جمهورية مصر العربية",
+    "Copyright label": "حقوق النشر",
+    "Phones label": "contact with us",
+    "Phones": [
+      {
+        "label": "Hotline",
+        "number": " 105 "
+      },
+      {
+        "label": "Emergency number",
+        "number": " 123 "
+      }
+    ],
+    "Links label": "useful links",
+    "links": [
+      {
+        "label": "ministry of health and population",
+        "url": "https://www.mohp.gov.eg"
+      },
+      {
+        "label": "Privacy Policy",
+        "url": "/privacy-policy"
+      }
+    ]
+  },
+  "Pages" :{
+    "Request": {
+    "requestHeader": {},
+    "hero": {},
+    "requestFooter": {}
+  },
+  "Notfound":{
+    "error":"Error 404",
+    "type" :"Page not found",
+    "backHome": "Home"
   }
+}  
 }

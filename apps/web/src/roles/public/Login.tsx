@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import enMessages from '../../messages/en.json';
-import { login } from '../lib/api';
+
+import enMessages from '../../../messages/en.json';
+
+import { login } from '../../lib/api';
 
 export const Login: React.FC = () => {
-  const { common, auth } = enMessages;
+  const { Login: { common, auth } } = enMessages;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
