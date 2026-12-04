@@ -36,7 +36,7 @@ export default {
         'on-tertiary': '#ffffff',
         'inverse-primary': '#ffb4ab',
         'on-tertiary-fixed': '#261900',
-        surface: '#f8f9ff', 
+        surface: '#f8f9ff',
         'outline-variant': '#e4beb9',
         'surface-container': '#e5eeff',
         'surface-bright': '#f8f9ff',
@@ -54,6 +54,8 @@ export default {
         'inverse-on-surface': '#eaf1ff',
         'secondary-fixed-dim': '#bec6e0',
         'on-secondary-fixed': '#131b2e',
+        success: '#047857', 'success-container': '#d1fae5',
+        warning: '#b45309', 'warning-container': '#fef3c7',
       },
       borderRadius: {
         DEFAULT: '0.25rem',

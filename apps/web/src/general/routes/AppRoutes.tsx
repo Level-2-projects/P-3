@@ -1,4 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { ProtectedRoute } from './ProtectedRoute';
+import { PrintDocument } from '../../roles/doctor/PrintDoc';
+
 
 // Public
 import { Home } from '../../roles/public/Home';
@@ -7,6 +10,7 @@ import { Login } from '../../roles/public/Login';
 import { Notfound } from '../../roles/public/Notfound';
 
 // Doctor
+
 import { SenderHome } from '../../roles/doctor/SenderHome';
 import { NewRequest } from '../../roles/doctor/NewRequest';
 import { RequestOffers } from '../../roles/doctor/RequestOffers';
@@ -43,14 +47,16 @@ import { SystemUsers } from '../../roles/system-admin/SystemUsers';
 
 export const AppRoutes: React.FC = () => {
   return (
+
+
     <Routes>
       {/* Public */}
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/login" element={<Login />} />
 
-      {/* Doctor */}
-      <Route path="/doctor">
+      <Route path="/doctor" element={<ProtectedRoute allowedRoles={['treating_doctor']} />}>
+      <Route path="print/:type/:id" element={<PrintDocument />} />
         <Route index element={<Navigate to="home" replace />} />
         <Route path="home" element={<SenderHome />} />
         <Route path="new-request" element={<NewRequest />} />
@@ -59,7 +65,7 @@ export const AppRoutes: React.FC = () => {
       </Route>
 
       {/* Blood Bank */}
-      <Route path="/blood-bank">
+      <Route path="/blood-bank" element={<ProtectedRoute allowedRoles={['blood_bank_manager']} />}>
         <Route index element={<Navigate to="inbox" replace />} />
         <Route path="inbox" element={<BankInbox />} />
         <Route path="offers" element={<BankOffers />} />
@@ -68,7 +74,7 @@ export const AppRoutes: React.FC = () => {
       </Route>
 
       {/* Lab */}
-      <Route path="/lab">
+      <Route path="/lab" element={<ProtectedRoute allowedRoles={['lab_tech']} />}>
         <Route index element={<Navigate to="queue" replace />} />
         <Route path="queue" element={<LabQueue />} />
         <Route path="results" element={<LabResults />} />
@@ -76,26 +82,26 @@ export const AppRoutes: React.FC = () => {
       </Route>
 
       {/* Nurse */}
-      <Route path="/nurse">
+      <Route path="/nurse" element={<ProtectedRoute allowedRoles={['reception_nurse']} />}>
         <Route index element={<Navigate to="intake" replace />} />
         <Route path="intake" element={<DonorIntake />} />
       </Route>
 
       {/* Physician */}
-      <Route path="/physician">
+      <Route path="/physician" element={<ProtectedRoute allowedRoles={['center_physician']} />}>
         <Route index element={<Navigate to="decisions" replace />} />
         <Route path="decisions" element={<PhysicianDecisions />} />
         <Route path="release" element={<UnitRelease />} />
       </Route>
 
       {/* Facility Admin */}
-      <Route path="/facility-admin">
+      <Route path="/facility-admin" element={<ProtectedRoute allowedRoles={['facility_admin']} />}>
         <Route index element={<Navigate to="users" replace />} />
         <Route path="users" element={<FacilityUsers />} />
       </Route>
 
       {/* System Admin */}
-      <Route path="/system-admin">
+      <Route path="/system-admin" element={<ProtectedRoute allowedRoles={['system_admin']} />}>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="institutions" element={<Institutions />} />
@@ -108,5 +114,6 @@ export const AppRoutes: React.FC = () => {
       {/* Fallback */}
       <Route path="*" element={<Notfound />} />
     </Routes>
+
   );
 };
