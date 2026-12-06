@@ -1,6 +1,6 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 
-import { db } from "../index.js";
+import { db } from "../DB_connection.js";
 import {
   sessions,
   users,
@@ -8,25 +8,16 @@ import {
   type User,
 } from "../db/schema/index.js";
 
-import {
-  createSessionToken,
-  hashSessionToken,
-} from "./session-token.js";
+import { createSessionToken, hashSessionToken } from "./session-token.js";
 
 export function getSessionExpiry(): Date {
-  const ttlDays = Number(
-    process.env.SESSION_TTL_DAYS ?? 1,
-  );
+  const ttlDays = Number(process.env.SESSION_TTL_DAYS ?? 1);
 
   if (!Number.isFinite(ttlDays) || ttlDays <= 0) {
-    throw new Error(
-      "SESSION_TTL_DAYS must be a positive number",
-    );
+    throw new Error("SESSION_TTL_DAYS must be a positive number");
   }
 
-  return new Date(
-    Date.now() + ttlDays * 24 * 60 * 60 * 1000,
-  );
+  return new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000);
 }
 
 export async function createSession(input: {
@@ -39,7 +30,10 @@ export async function createSession(input: {
   sessionId: string;
 }> {
   const token = createSessionToken();
-  const tokenHash = hashSessionToken(token,process.env.COOKIE_SECRET as string);
+  const tokenHash = hashSessionToken(
+    token,
+    process.env.COOKIE_SECRET as string,
+  );
   const expiresAt = getSessionExpiry();
 
   const newSession: NewSession = {
@@ -50,13 +44,10 @@ export async function createSession(input: {
     userAgentHash: input.userAgentHash,
   };
 
-  const [session] = await db
-    .insert(sessions)
-    .values(newSession)
-    .returning({
-      id: sessions.id,
-      expiresAt: sessions.expiresAt,
-    });
+  const [session] = await db.insert(sessions).values(newSession).returning({
+    id: sessions.id,
+    expiresAt: sessions.expiresAt,
+  });
 
   if (!session) {
     throw new Error("Failed to create session");
@@ -69,13 +60,14 @@ export async function createSession(input: {
   };
 }
 
-export async function findSessionByToken(
-  token: string,
-): Promise<{
+export async function findSessionByToken(token: string): Promise<{
   sessionId: string;
   user: User;
 } | null> {
-  const tokenHash = hashSessionToken(token,process.env.COOKIE_SECRET as string);
+  const tokenHash = hashSessionToken(
+    token,
+    process.env.COOKIE_SECRET as string,
+  );
 
   const [result] = await db
     .select({
@@ -100,9 +92,10 @@ export async function findSessionByToken(
   return result;
 }
 
-export async function revokeSession(
-  token: string,
-): Promise<void> {
+export async function revokeSession(token: string): Promise<void> {
+
+  const tokenHash = hashSessionToken(token, process.env.COOKIE_SECRET as string);
+
   await db
     .update(sessions)
     .set({
@@ -110,7 +103,7 @@ export async function revokeSession(
     })
     .where(
       and(
-        eq(sessions.tokenHash, hashSessionToken(token,process.env.COOKIE_SECRET as string)),
+        eq(sessions.tokenHash,tokenHash),
         isNull(sessions.revokedAt),
       ),
     );

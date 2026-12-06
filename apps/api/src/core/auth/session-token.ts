@@ -8,3 +8,9 @@ export function hashSessionToken(token: string, secret: string): string {
   return createHmac("sha256",secret) //:)
   .update(token).digest("hex");
 }
+
+export function hashUserAgent(userAgent: string,secret:string): string {
+  return createHmac("sha256", secret)
+    .update(userAgent)
+    .digest("hex");
+}

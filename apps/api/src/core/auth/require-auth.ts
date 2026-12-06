@@ -39,5 +39,5 @@ export async function requireAuth(
   request.user = session.user;
   request.sessionId = session.sessionId;
 
-  next();
+  return next();
 }

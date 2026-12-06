@@ -1,4 +1,4 @@
-import type { User } from "../core/db/schema/core/users.js";
+import type { User } from "../core/db/schema/1-core/users.ts";
 
 // for express Request type declaration merging
 declare global {

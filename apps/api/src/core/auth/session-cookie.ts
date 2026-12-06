@@ -31,12 +31,14 @@ export function getSessionToken(
     return null;
   }
 
-  const token = cookie.slice(
-    `${process.env.SESSION_COOKIE_NAME}=`.length,
-  );
+  const token = cookie.slice(`${process.env.SESSION_COOKIE_NAME}=`.length);
 
   return token.length > 0 ? token : null;
 }
+
+
+
+
 
 export function setSessionCookie(
   response: {
