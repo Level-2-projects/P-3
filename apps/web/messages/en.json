@@ -67,10 +67,386 @@
     ]
   },
   "Pages": {
-    "Request": {
-      "requestHeader": {},
-      "hero": {},
-      "requestFooter": {}
+    "Admin": {
+      "nav": {
+        "dashboard": "Overview",
+        "institutions": "Institutions",
+        "users": "Users",
+        "policies": "Policy",
+        "content": "Content",
+        "audit": "Audit log"
+      },
+      "common": {
+        "retry": "Retry",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving…",
+        "loadMore": "Load more",
+        "active": "Active",
+        "suspended": "Suspended"
+      },
+      "facility": {
+        "badge": "Facility admin",
+        "title": "Staff accounts",
+        "subtitle": "Create and manage the accounts of your institution."
+      },
+      "dashboard": {
+        "badge": "System administration",
+        "welcome": "Welcome back",
+        "subtitle": "Pending approvals, content to review and the latest activity across BloodNet.",
+        "stats": {
+          "policies": "Policy changes waiting",
+          "content": "Articles to review",
+          "institutions": "Institutions",
+          "users": "Active users"
+        },
+        "panels": {
+          "policies": "Policy changes",
+          "content": "Content review",
+          "activity": "Latest activity"
+        },
+        "viewAll": "View all",
+        "allClear": "Nothing is waiting.",
+        "quick": {
+          "institution": "Add institution",
+          "user": "Create user",
+          "policy": "Propose change",
+          "article": "New article"
+        }
+      },
+      "users": {
+        "badge": "Accounts",
+        "pageTitle": "Users",
+        "pageSubtitle": "Staff accounts across all institutions.",
+        "title": "Accounts",
+        "stats": {
+          "total": "Total accounts",
+          "active": "Active",
+          "suspended": "Suspended or locked"
+        },
+        "search": "Search by name or email",
+        "filterRole": "All roles",
+        "filterStatus": "All statuses",
+        "newUser": "New user",
+        "cols": {
+          "user": "User",
+          "role": "Role",
+          "scope": "Institution / center",
+          "license": "License no.",
+          "status": "Status",
+          "actions": ""
+        },
+        "emptyTitle": "No users found",
+        "emptyBody": "Change the filters or create a new account.",
+        "suspend": "Suspend",
+        "activate": "Activate",
+        "you": "you",
+        "noCenter": "This institution has no blood center yet.",
+        "status": {
+          "active": "Active",
+          "suspended": "Suspended",
+          "locked": "Locked"
+        },
+        "confirm": {
+          "suspendTitle": "Suspend this account?",
+          "suspendBody": "The user is signed out and cannot log in until you activate the account again.",
+          "activateTitle": "Activate this account?",
+          "activateBody": "The user can sign in again with their current password.",
+          "suspendBtn": "Suspend",
+          "activateBtn": "Activate"
+        },
+        "form": {
+          "title": "New staff account",
+          "subtitle": "Give the user a temporary password and share it securely.",
+          "name": "Full name",
+          "email": "Email",
+          "role": "Role",
+          "roleSelect": "Select a role",
+          "institution": "Institution",
+          "institutionSelect": "Select an institution",
+          "center": "Blood center",
+          "centerSelect": "Select a center",
+          "license": "Professional license no.",
+          "licenseHint": "Required for doctors and physicians.",
+          "password": "Temporary password",
+          "generate": "Generate",
+          "passwordHint": "At least 12 characters.",
+          "submit": "Create account",
+          "submitting": "Creating…"
+        },
+        "errors": {
+          "name": "Enter the full name.",
+          "email": "Enter a valid email.",
+          "role": "Select a role.",
+          "institution": "Select an institution.",
+          "center": "This role needs a blood center.",
+          "license": "Enter the professional license number.",
+          "password": "Use at least 12 characters."
+        }
+      },
+      "institutions": {
+        "badge": "Tenancy",
+        "title": "Institutions and centers",
+        "subtitle": "Hospitals, universities, blood centers and their licenses.",
+        "newInstitution": "New institution",
+        "newCenter": "New center",
+        "search": "Search by name",
+        "tabs": {
+          "institutions": "Institutions",
+          "centers": "Blood centers"
+        },
+        "cols": {
+          "name": "Name",
+          "kind": "Kind",
+          "governorate": "Governorate",
+          "centers": "Centers",
+          "status": "Status",
+          "institution": "Institution",
+          "type": "Type",
+          "licenses": "Licenses",
+          "actions": ""
+        },
+        "kind": {
+          "hospital": "Hospital",
+          "university": "University",
+          "health_body": "Health body"
+        },
+        "centerType": {
+          "collection": "Collection",
+          "storage": "Storage"
+        },
+        "standalone": "Stand-alone",
+        "manageLicenses": "Licenses",
+        "emptyTitle": "No institutions yet",
+        "emptyBody": "Add the first institution to get started.",
+        "centersEmptyTitle": "No blood centers yet",
+        "centersEmptyBody": "Add a center, then give it its licenses.",
+        "form": {
+          "institutionTitle": "New institution",
+          "centerTitle": "New blood center",
+          "name": "Name",
+          "kind": "Kind",
+          "governorate": "Governorate",
+          "select": "Select",
+          "type": "Center type",
+          "institution": "Institution",
+          "institutionNone": "None (stand-alone)",
+          "lat": "Latitude",
+          "lng": "Longitude"
+        },
+        "activity": {
+          "collect": "Collect",
+          "test": "Test",
+          "store": "Store",
+          "issue": "Issue"
+        },
+        "licenses": {
+          "title": "Licenses",
+          "none": "No licenses recorded.",
+          "valid": "Valid",
+          "expired": "Expired",
+          "add": "Add license",
+          "activityLabel": "Activity",
+          "number": "License number",
+          "validFrom": "Valid from",
+          "validTo": "Valid to",
+          "addBtn": "Add license",
+          "adding": "Adding…",
+          "collectNote": "A collection center needs a valid collect license before any donation."
+        },
+        "errors": {
+          "name": "Enter a name.",
+          "kind": "Select a kind.",
+          "governorate": "Select a governorate.",
+          "type": "Select a type.",
+          "lat": "Latitude must be between 22 and 32.",
+          "lng": "Longitude must be between 24 and 37.",
+          "activity": "Select an activity.",
+          "number": "Enter the license number.",
+          "from": "Enter a start date.",
+          "to": "Enter an end date.",
+          "range": "End date must be after the start date."
+        }
+      },
+      "policies": {
+        "badge": "Policy",
+        "title": "Policy parameters",
+        "subtitle": "All values are configuration. Changes need a second approver.",
+        "version": "Version",
+        "effective": "Effective",
+        "propose": "Propose change",
+        "search": "Search parameters",
+        "tabs": {
+          "active": "Active values",
+          "drafts": "Pending changes"
+        },
+        "cols": {
+          "code": "Code",
+          "class": "Class",
+          "applies": "Applies to",
+          "value": "Value",
+          "limit": "Hard limit",
+          "tighten": "May change",
+          "status": "Status"
+        },
+        "tighten": {
+          "up": "Raise only",
+          "down": "Lower only",
+          "narrow": "Narrow only",
+          "add_only": "Add only",
+          "none": "Free"
+        },
+        "verification": {
+          "unverified": "Unverified",
+          "source_found": "Source found",
+          "approved": "Approved"
+        },
+        "noLimit": "None",
+        "drafts": {
+          "emptyTitle": "Nothing pending",
+          "emptyBody": "Proposed changes appear here until they are approved.",
+          "by": "by"
+        },
+        "steps": {
+          "proposed": "Proposed",
+          "approved": "Approved",
+          "signoff": "Clinical sign-off",
+          "active": "Active"
+        },
+        "approve": "Approve",
+        "approving": "Approving…",
+        "signoff": "Record sign-off",
+        "medical": "Medical",
+        "authorHint": "The approver must be a different person from the author.",
+        "form": {
+          "title": "Propose a change",
+          "subtitle": "The change stays a draft until it is approved.",
+          "parameter": "Parameter",
+          "select": "Select a parameter",
+          "current": "Current",
+          "limit": "Hard limit",
+          "newValue": "New value",
+          "hint": "The server refuses values outside the hard limit or in the wrong direction.",
+          "reason": "Reason for change",
+          "submit": "Create draft",
+          "submitting": "Creating…"
+        },
+        "signoffForm": {
+          "title": "Clinical sign-off",
+          "name": "Signed off by",
+          "ref": "Reference",
+          "submit": "Record sign-off",
+          "submitting": "Saving…"
+        },
+        "errors": {
+          "param": "Select a parameter.",
+          "value": "Enter the new value.",
+          "reason": "Give a reason (at least 10 characters).",
+          "signoffName": "Enter the name.",
+          "signoffRef": "Enter the reference."
+        }
+      },
+      "content": {
+        "badge": "Chatbot content",
+        "title": "Content review",
+        "subtitle": "Only reviewed articles are shown to donors and answered by the assistant.",
+        "newArticle": "New article",
+        "tabs": {
+          "pending": "To review",
+          "draft": "Drafts",
+          "published": "Published"
+        },
+        "emptyTitle": "Nothing here",
+        "emptyBody": "Articles appear here in this stage.",
+        "pickTitle": "Select an article",
+        "pickBody": "Choose an article to read and review it.",
+        "author": "Author",
+        "source": "Source reference",
+        "submit": "Submit for review",
+        "submitting": "Submitting…",
+        "status": {
+          "draft": "Draft",
+          "pending": "In review",
+          "published": "Published",
+          "rejected": "Rejected"
+        },
+        "review": {
+          "note": "Review note",
+          "approve": "Approve and publish",
+          "reject": "Reject",
+          "approving": "Publishing…",
+          "rejecting": "Rejecting…",
+          "authorHint": "You wrote this article. A different admin must review it."
+        },
+        "form": {
+          "title": "New article",
+          "question": "Question",
+          "answer": "Answer",
+          "source": "Source reference",
+          "keywords": "Keywords",
+          "keywordsHint": "Separate with commas.",
+          "submit": "Save draft",
+          "submitting": "Saving…"
+        },
+        "errors": {
+          "question": "Enter the question.",
+          "answer": "Enter a fuller answer.",
+          "source": "Enter the source reference.",
+          "note": "Give a reason when you reject."
+        }
+      },
+      "audit": {
+        "badge": "Traceability",
+        "title": "Audit log",
+        "subtitle": "Security-relevant events. The log is append-only.",
+        "filtersTitle": "Filters",
+        "filters": {
+          "entityType": "Entity type",
+          "entityId": "Entity ID",
+          "actorId": "Actor ID",
+          "from": "From",
+          "to": "To",
+          "apply": "Apply",
+          "reset": "Reset",
+          "deniedOnly": "Denied only"
+        },
+        "entityAll": "All types",
+        "loaded": "events loaded",
+        "cols": {
+          "time": "Time",
+          "actor": "Actor",
+          "action": "Action",
+          "entity": "Entity",
+          "outcome": "Outcome"
+        },
+        "outcome": {
+          "success": "Success",
+          "denied": "Denied",
+          "failure": "Failed"
+        },
+        "emptyTitle": "No events found",
+        "emptyBody": "Try a wider date range or fewer filters.",
+        "detail": {
+          "title": "Event details",
+          "eventAt": "Happened",
+          "recordedAt": "Recorded",
+          "actor": "Actor",
+          "institution": "Institution",
+          "center": "Center",
+          "request": "Request ID",
+          "meta": "Details",
+          "noMeta": "No extra details."
+        }
+      }
+    },
+    "Shared": {
+      "profile": {
+        "institution": "Institution",
+        "center": "Blood center",
+        "workspace": "My workspace",
+        "signOut": "Sign out",
+        "signingOut": "Signing out…"
+      }
     },
     "Notfound": {
       "error": "Error 404",
@@ -80,7 +456,8 @@
     "Doctor": {
       "header": {
         "facilityFallback": "BloodNet",
-        "notifications": "Notifications"
+        "notifications": "Notifications",
+        "facilityLabel": "Facility"
       },
       "senderHome": {
         "badge": "Treating doctor",
@@ -128,6 +505,8 @@
         }
       },
       "common": {
+        "badge":"Treating doctor",
+        "welcome": "Welcome back",
         "loading": "Loading…",
         "error": "Could not load data.",
         "empty": "Nothing to show yet.",
@@ -212,6 +591,22 @@
           "priority": "Choose a priority.",
           "hb": "Hemoglobin must be between 5 and 25 g/dL.",
           "note": "Notes are limited to 300 characters."
+        },
+        "qty": {
+          "increase": "Increase quantity",
+          "decrease": "Decrease quantity"
+        },
+        "summary": {
+          "title": "Request summary",
+          "patient": "Patient",
+          "notEntered": "Not entered yet",
+          "requestedBy": "Requested by",
+          "checklist": "Before you submit",
+          "nid": "Patient national ID",
+          "name": "Full four-part name",
+          "address": "Address",
+          "group": "Blood group",
+          "ready": "Ready to submit"
         }
       },
       "requestOffers": {

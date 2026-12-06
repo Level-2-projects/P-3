@@ -1,0 +1,5 @@
+      <Hero eyebrow={c.badge} title={`${c.welcome}${user?.name ? `, ${user.name.split(' ')[0]}` : ''}`} subtitle={m.subtitle}>
+        <div className="flex flex-wrap gap-space-sm">
+
+        </div>
+      </Hero>

@@ -186,3 +186,54 @@ export interface PrintDoc {
   sections: { heading?: string; rows: { label: string; value?: string }[] }[];
   signatures?: string[];
 }
+
+
+export type InstitutionKind = 'hospital' | 'university' | 'health_body';
+export type LicenseActivity = 'collect' | 'test' | 'store' | 'issue';
+
+export interface AdminInstitution {
+  id: string; name: string; kind: InstitutionKind; governorate: string;
+  status: 'active' | 'suspended'; centersCount?: number; usersCount?: number;
+}
+export interface CenterLicense {
+  id?: string; activity: LicenseActivity; licenseNo: string;
+  validFrom: string; validTo: string; verifiedBy?: string | null;
+}
+export interface AdminCenter {
+  id: string; name: string; type: 'collection' | 'storage';
+  institutionId?: string | null; institutionName?: string | null;
+  lat: number; lng: number; status: 'active' | 'suspended'; licenses?: CenterLicense[];
+}
+export interface AdminUser {
+  id: string; email: string; name?: string; role: UserRole;
+  institutionId?: string | null; institutionName?: string | null;
+  centerId?: string | null; centerName?: string | null;
+  professionalLicenseNo?: string | null;
+  status: 'active' | 'suspended' | 'locked'; lockedUntil?: string | null;
+}
+export interface PolicyParameter {
+  code: string; class: string; appliesTo?: string | null; value: string; unit?: string | null;
+  minHard?: string | number | null; maxHard?: string | number | null;
+  tighten: 'up' | 'down' | 'narrow' | 'add_only' | 'none';
+  sourceRef?: string | null;
+  verificationStatus: 'unverified' | 'source_found' | 'approved' | (string & {});
+}
+export interface ActivePolicy { id: string; versionNo: number; effectiveFrom: string; parameters: PolicyParameter[] }
+export interface PolicyDraft {
+  id: string; versionNo: number; status: 'draft' | 'pending' | 'active' | 'retired';
+  createdBy: string; createdByName?: string; approvedBy?: string | null;
+  clinicalSignoffName?: string | null; clinicalSignoffRef?: string | null;
+  changeReason: string; createdAt: string;
+  changes: { code: string; appliesTo?: string | null; from: string; to: string; medical?: boolean }[];
+}
+export interface AuditEvent {
+  id: string; recordedAt: string; eventAt: string; actorId?: string | null; actorRole?: string | null;
+  institutionId?: string | null; centerId?: string | null; action: string; entityType: string;
+  entityId?: string | null; outcome: 'success' | 'denied' | 'failure'; requestId?: string;
+  meta?: Record<string, unknown> | null;
+}
+export type KbStatus = 'draft' | 'pending' | 'published' | 'rejected';
+export interface KbAdminArticle {
+  id: string; question: string; answer: string; status: KbStatus; keywords?: string[];
+  authorId: string; authorName?: string; sourceRef?: string | null; version: number; updatedAt?: string;
+}

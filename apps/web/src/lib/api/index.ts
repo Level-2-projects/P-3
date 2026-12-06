@@ -26,3 +26,4 @@ export { assistantApi } from './assistant';
 import { contentApi, publicApi } from './content';
 export const getCenters = publicApi.getCenters;
 export const getPublishedArticles = contentApi.getPublishedKb;
+export { adminApi } from './admin';

@@ -43,6 +43,7 @@ function readStoredMockUser(): SessionUser | null {
   }
 }
 
+
 function writeStoredMockUser(mockuser: SessionUser | null): void {
   if (!USE_MOCK_AUTH || typeof window === 'undefined') return;
   try {

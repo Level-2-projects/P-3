@@ -5,20 +5,20 @@ export const PageContainer: React.FC<{ children: React.ReactNode }> = ({ childre
 );
 
 export const PageHeading: React.FC<{
-  badge?: string;
-  title: string;
-  subtitle?: string;
-  action?: React.ReactNode;
-}> = ({ badge, title, subtitle, action }) => (
+  badge?: string; title: string; subtitle?: string; action?: React.ReactNode; icon?: string;
+}> = ({ badge, title, subtitle, action, icon }) => (
   <div className="flex flex-wrap items-center justify-between gap-space-md">
-    <div>
-      {badge && (
-        <span className="inline-block font-label-sm text-label-sm text-primary bg-primary-fixed px-2.5 py-1 rounded-full mb-1">
-          {badge}
-        </span>
+    <div className="flex items-center gap-space-md">
+      {icon && (
+        <span className="material-symbols-outlined text-[28px] w-14 h-14 rounded-xl bg-gradient-to-br from-primary-container to-primary text-on-primary flex items-center justify-center shadow-card">{icon}</span>
       )}
-      <h1 className="font-headline-lg text-headline-lg text-on-surface">{title}</h1>
-      {subtitle && <p className="font-body-md text-body-md text-secondary">{subtitle}</p>}
+      <div>
+        {badge && (
+          <span className="inline-block font-label-sm text-label-sm text-primary bg-primary-fixed px-2.5 py-1 rounded-full mb-1">{badge}</span>
+        )}
+        <h1 className="font-headline-lg text-headline-lg text-on-surface">{title}</h1>
+        {subtitle && <p className="font-body-md text-body-md text-secondary">{subtitle}</p>}
+      </div>
     </div>
     {action}
   </div>

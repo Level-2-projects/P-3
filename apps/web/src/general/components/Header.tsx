@@ -50,15 +50,7 @@ export const Header: React.FC = () => {
 
                         )
                         }
-                        {
-                            import.meta.env.DEV && (<Link
-                                to="/Request"
-                                className="text-xs font-bold text-secondary hover:text-primary transition-colors px-3 py-2 rounded-lg bg-surface-container-low border border-dashed border-outline-variant"
-
-                            >
-                                {header.devrequestLink}
-                            </Link>)
-                        }
+                        
                         <img
                             src="/logo.svg"
                             alt={header.systemLogoAlt}
