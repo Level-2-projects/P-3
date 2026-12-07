@@ -10,8 +10,8 @@ export const loginSchema = z.object({
 
   password: z
     .string()
-    .min(1)
-    .max(200),
+    .min(12)
+    .max(15),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
