@@ -36,7 +36,7 @@ export default {
         'on-tertiary': '#ffffff',
         'inverse-primary': '#ffb4ab',
         'on-tertiary-fixed': '#261900',
-        surface: '#f8f9ff', 
+        surface: '#f8f9ff',
         'outline-variant': '#e4beb9',
         'surface-container': '#e5eeff',
         'surface-bright': '#f8f9ff',
@@ -54,6 +54,8 @@ export default {
         'inverse-on-surface': '#eaf1ff',
         'secondary-fixed-dim': '#bec6e0',
         'on-secondary-fixed': '#131b2e',
+        success: '#047857', 'success-container': '#d1fae5',
+        warning: '#b45309', 'warning-container': '#fef3c7',
       },
       borderRadius: {
         DEFAULT: '0.25rem',
@@ -109,4 +111,20 @@ export default {
     },
   },
   plugins: [],
+
+  boxShadow: {
+    card: '0 1px 2px rgba(11,28,48,0.04), 0 6px 20px rgba(11,28,48,0.06)',
+    pop: '0 16px 48px rgba(11,28,48,0.22)',
+  },
+  keyframes: {
+    'scale-in': { '0%': { opacity: '0', transform: 'scale(.96) translateY(8px)' }, '100%': { opacity: '1', transform: 'none' } },
+    'slide-in': { '0%': { opacity: '0', transform: 'translateX(24px)' }, '100%': { opacity: '1', transform: 'none' } },
+    'fade-up': { '0%': { opacity: '0', transform: 'translateY(8px)' }, '100%': { opacity: '1', transform: 'none' } },
+  },
+  animation: {
+    'scale-in': 'scale-in .18s ease-out',
+    'slide-in': 'slide-in .22s ease-out',
+    'fade-up': 'fade-up .3s ease-out both',
+  },
 } satisfies Config
+

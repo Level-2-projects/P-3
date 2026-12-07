@@ -1,76 +1,78 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
-
+import {Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { isApiError } from '../../lib/api';
+import type { UserRole } from '../../features/auth';
 import enMessages from '../../../messages/en.json';
-
-import { login } from '../../lib/api';
+import { useAuth } from '../../general/hooks/useAuth';
+import { ROLE_DEFAULT_PATH } from '../../general/hooks/useRole';
+import type { LoginInput } from '../../lib/api/';
 
 export const Login: React.FC = () => {
-  const { Login: { common, auth } } = enMessages;
-
+  const { login, user, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const { auth } = enMessages.Login;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const loginMutation = useMutation({ mutationFn: login });
+
+  const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
+
+  const targetFor = (role: UserRole) => {
+    const home = ROLE_DEFAULT_PATH[role] ?? '/';
+    const area = `/${home.split('/')[1]}/`;
+    return from?.pathname.startsWith(area) ? from.pathname + (from.search ?? '') : home;
+  };
+
+  const loginMutation = useMutation({
+    mutationFn: (payload: LoginInput) => login(payload),
+    onSuccess: (u) => {
+      queryClient.clear();
+      navigate(targetFor(u.role), { replace: true });
+    },
+  });
+
+  const errorMessage = () => {
+    const err = loginMutation.error;
+    if (!isApiError(err)) return auth.signInError;
+    if (err.isNetwork) return auth.networkError;
+    if (err.isRateLimited || err.code === 'ACCOUNT_LOCKED') return auth.lockoutMessage;
+    return auth.signInError;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    loginMutation.mutate({ email, password });
+    loginMutation.mutate({ email: email.trim(), password });
   };
 
+  if (isAuthenticated && user) return <Navigate to={targetFor(user.role)} replace />;
   return (
     <div
       dir="ltr"
       lang="en"
       className="min-h-screen bg-[#E5E7EB] text-[#1E293B] antialiased flex flex-col justify-between selection:bg-[#991b1b] selection:text-white"
     >
-      {/* Header */}
-      <header className="w-full bg-[#F8FAFC] border-b border-[#CBD5E1]/60 px-6 py-3.5 flex items-center justify-between shadow-sm shrink-0 z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg border border-dashed border-[#991b1b]/60 bg-[#FEF2F2] flex items-center justify-center p-1.5 shrink-0">
-            <img src="/logo.svg" alt={common.logoAlt} className="w-full h-full object-contain" />
-          </div>
-          <div className="flex flex-col text-left">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-base tracking-tight text-[#0F172A]">
-                {common.brandName}
-              </span>
-            </div>
-            <span className="text-[11px] font-medium text-[#64748B]">
-              {common.serviceSubtitle}
-            </span>
-          </div>
-        </div>
 
-        <div className="w-12 h-12">
-          <img
-            src="/minstry.svg"
-            alt={common.ministryEmblemAlt}
-            className="w-full h-full object-contain"
-          />
-        </div>
-      </header>
 
       {/* Main Centered Content Area */}
       <main className="flex-1 flex items-center justify-center p-6 my-auto">
-        <div className="w-full max-w-[440px] flex flex-col items-center gap-4">
+        <div className="w-full max-w-[440px]  flex flex-col items-center gap-4">
           {/* Minimalist Clinical Card */}
           <section className="w-full bg-[#F8FAFC] border border-[#94A3B8]/60 rounded-xl shadow-[0_4px_20px_-4px_rgba(15,23,42,0.08)] p-8">
             {/* Card Header */}
             <div className="flex flex-col items-center text-center mb-7">
               <div className="flex items-center gap-2.5 mb-1.5">
-                <div className="w-9 h-9 rounded-lg bg-[#991b1b] flex items-center justify-center text-white shadow-sm ring-2 ring-[#991b1b]/20">
-                  <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                  </svg>
+                <div className="w-9 h-9 rounded-lg  flex items-center justify-center text-white shadow-sm">
+                    <img src="./public/blood.svg" alt="BloodNet" className="w-5 h-5 object-contain" />  
                 </div>
                 <span className="text-2xl font-bold tracking-tight text-[#0F172A]">
-                  {common.brandName}
+                  {enMessages.Login.common.brandName}
                 </span>
               </div>
               <p className="text-xs font-semibold text-[#64748B] tracking-wider uppercase">
-                {auth.portalSubtitle}
+                {enMessages.Login.auth.portalSubtitle}
               </p>
             </div>
 
@@ -102,13 +104,13 @@ export const Login: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     autoFocus
-                    className="block w-full rounded-lg border-2 border-[#991b1b] bg-white py-3 pl-10 pr-3 text-sm text-[#0F172A] placeholder-[#94A3B8] shadow-sm ring-4 ring-[#991b1b]/10 focus:outline-none focus:ring-4 focus:ring-[#991b1b]/15 transition-all font-medium"
+                    className="block w-full rounded-lg border border-[#CBD5E1] bg-white py-3 pl-10 pr-3 text-sm text-[#0F172A] placeholder-[#94A3B8] shadow-sm focus:border-2 focus:border-[#991b1b] focus:outline-none focus:ring-4 focus:ring-[#991b1b]/15 transition-all font-medium"
                     placeholder={auth.emailPlaceholder}
                   />
                 </div>
               </div>
 
-              {/* Password Field */}
+              {/* Password Field */} 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label
@@ -163,30 +165,17 @@ export const Login: React.FC = () => {
                 </div>
               </div>
 
-              {/* Lockout Alert Area */}
-              <div className="rounded-lg bg-[#FEF2F2] border border-[#FCA5A5]/60 p-3 text-xs leading-relaxed text-[#991B1B] flex items-start gap-2.5">
-                <svg
-                  className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                <div>
-                  <p className="font-bold">{auth.lockoutTitle}</p>
-                  <p className="text-[11px] text-[#7F1D1D] mt-0.5">{auth.lockoutMessage}</p>
-                </div>
-              </div>
+              {/* Error / Success Messages */}
               {loginMutation.isError && (
-                <p role="alert" className="text-sm text-[#991B1B]">
-                  {auth.signInError}
-                </p>
+                <div
+                  role="alert"
+                  className="rounded-lg bg-[#FEF2F2] border border-[#FCA5A5]/60 p-3 text-xs leading-relaxed text-[#991B1B] flex items-start gap-2.5"
+                >
+                  <div>
+                    <p className="font-bold">{auth.lockoutTitle}</p>
+                    <p className="text-[11px] text-[#7F1D1D] mt-0.5">{errorMessage()}</p>
+                  </div>
+                </div>
               )}
               {loginMutation.isSuccess && (
                 <p role="status" className="text-sm text-[#166534]">
@@ -198,7 +187,7 @@ export const Login: React.FC = () => {
               <div className="pt-1">
                 <button
                   type="submit"
-                  disabled={loginMutation.isPending || !email || !password}
+                  disabled={loginMutation.isPending || !email.trim() || !password.trim()}
                   aria-busy={loginMutation.isPending}
                   className="group w-full h-12 flex items-center justify-center gap-2 rounded-lg bg-[#991b1b] hover:bg-[#7f1d1d] active:bg-[#681717] text-white text-sm font-bold tracking-wide shadow-sm hover:shadow transition-all focus:outline-none focus:ring-4 focus:ring-[#991b1b]/25"
                 >
@@ -211,13 +200,6 @@ export const Login: React.FC = () => {
               </div>
             </form>
           </section>
-
-          <p className="text-xs text-[#64748B]">
-            {auth.donorPrompt}{' '}
-            <Link to="/" className="font-semibold text-[#0F172A] underline hover:text-[#991b1b]">
-              {auth.donorPortalLink}
-            </Link>
-          </p>
         </div>
       </main>
     </div>

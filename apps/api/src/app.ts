@@ -1,13 +1,22 @@
+import cors from "cors";
 import express from "express";
+import identityRoutes from "./modules/identity/routes.js";
 
 export const app = express();
 
-// Middleware to parse JSON request bodies
-app.use(express.json()); 
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-CSRF-Token",
+      "Idempotency-Key",
+      "X-Request-Id",
+    ],
+  }),
+);
 
-// Health check endpoint
-app.get("/health", (_req, res) => {
-    res.status(200).json({
-    status: "ok",
-  });
-});
+app.use(express.json());
+app.use("/api/v1", identityRoutes);
