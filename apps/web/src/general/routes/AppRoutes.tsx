@@ -22,6 +22,7 @@ import { BankInbox } from '../../roles/blood-bank/BankInbox';
 import { BankOffers } from '../../roles/blood-bank/BankOffers';
 import { BankFulfilment } from '../../roles/blood-bank/BankFulfilment';
 import { BankInventory } from '../../roles/blood-bank/BankInventory';
+import { BankPrint } from '../../roles/blood-bank/BankPrint';
 
 // Lab
 import { LabQueue } from '../../roles/lab/LabQueue';
@@ -73,6 +74,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="offers" element={<BankOffers />} />
         <Route path="fulfilment" element={<BankFulfilment />} />
         <Route path="inventory" element={<BankInventory />} />
+        <Route path="print/:type/:id" element={<BankPrint />} />
       </Route>
 
       {/* Lab */}

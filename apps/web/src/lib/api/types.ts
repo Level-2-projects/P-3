@@ -279,3 +279,80 @@ export interface KbAdminArticle {
   id: string; question: string; answer: string; status: KbStatus; keywords?: string[];
   authorId: string; authorName?: string; sourceRef?: string | null; version: number; updatedAt?: string;
 }
+
+
+
+
+export type ResultStatus = 'negative' | 'reactive' | 'invalid' | 'inconclusive' | 'determined';
+
+export interface LabResult {
+  id: string; resultStatus: ResultStatus; value?: string | null;
+  performedById: string; performedAt: string; retestRound: number;
+  review?: { reviewerId: string; decision: 'confirm' | 'reject'; reviewedAt: string } | null;
+}
+export interface LabOrder { id: string; testCode: string; current?: LabResult | null }
+export interface LabUnit {
+  id: string; unitNumber: string; component: BloodComponent; status: UnitStatus;
+  expiryAt: string; orders: LabOrder[];
+}
+export interface LabTypingSample {
+  id: string; offerId: string; requestReference?: string; institutionName: string;
+  receivedAt: string; status: 'accepted' | 'typed' | 'reviewed';
+  typedAbo?: string; typedRh?: string; typingId?: string; typedById?: string;
+}
+export interface LabCrossmatchItem {
+  id: string; // reservation item id
+  unitNumber: string; unitGroup: BloodGroup; expiryAt: string;
+  requestReference?: string; institutionName: string;
+  patientGroup?: string | null; // sent only after the typing was reviewed
+  crossmatch?: { id: string; result: 'compatible' | 'incompatible'; method: string; performedById: string; reviewed: boolean } | null;
+}
+
+export type UnitStatus =
+  | 'Quarantined' | 'Blocked' | 'Released' | 'Reserved' | 'Issued' | 'InTransit'
+  | 'Received' | 'Returned' | 'Recalled' | 'Expired' | 'Discarded';
+
+export interface StockUnit {
+  id: string; unitNumber: string; bloodGroup: BloodGroup; component: BloodComponent;
+  status: UnitStatus; expiryAt: string;
+}
+export interface UnitEventRow {
+  id: string; eventType: string; fromStatus?: UnitStatus | null; toStatus?: UnitStatus | null;
+  eventAt: string; reasonCode?: string | null; lateEntry?: boolean;
+}
+export interface UnitDetail extends StockUnit {
+  labelCode?: string | null; donationId?: string | null; expiryException?: boolean; events?: UnitEventRow[];
+}
+
+export interface BankInboxRequest {
+  id: string; reference?: string; institutionName: string;
+  bloodGroup: BloodGroup; component: BloodComponent; units: number; priority: RequestPriority;
+  createdAt: string; respondBy?: string | null;
+  distanceKm?: number; etaMinutes?: number; etaIsEstimate?: boolean; tooFar?: boolean;
+  availableUnits?: number;
+  myOffer?: { id: string; status: OfferStatus } | null;
+}
+
+export interface BankOfferUnit {
+  id: string; unitNumber: string; bloodGroup: BloodGroup; expiryAt: string; reservationId: string;
+  crossmatch?: { id: string; result: 'compatible' | 'incompatible'; reviewed: boolean } | null;
+  transferStatus?: 'dispatched' | 'received' | 'returned';
+}
+export interface BankOfferSample {
+  id: string; status: 'accepted' | 'typed' | 'reviewed';
+  typedAbo?: string; typedRh?: string; typingId?: string; typedById?: string;
+}
+export interface BankOffer {
+  id: string; requestId: string; requestReference?: string; institutionName: string;
+  bloodGroup: BloodGroup; component: BloodComponent; qtyRequested: number; qtyOffered: number;
+  priority: RequestPriority; status: OfferStatus;
+  holdUntil?: string | null; fulfillmentDeadline?: string | null;
+  paperAuthorization: 'pending' | 'verified';
+  sample?: BankOfferSample | null;
+  units: BankOfferUnit[];
+  handoverRecorded?: boolean;
+}
+export interface PatientIdentity { fullName: string; nationalId: string; address: string }
+export interface TemperatureLog {
+  id: string; deviceLabel: string; valueC: number; recordedAt: string; deviation: boolean; actionTaken?: string | null;
+}
