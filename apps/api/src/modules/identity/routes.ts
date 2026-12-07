@@ -5,8 +5,8 @@ import { requireAuth } from "../../core/auth/require-auth.js";
 
 const router = Router();
 
-router.post("/login", controller.loginController);
-router.post("/logout", controller.logoutController);
+router.post("/auth/login", controller.loginController);
+router.post("/auth/logout", controller.logoutController);
 router.get("/me",requireAuth,controller.meController);
 
 router.post("/institutions", requireAuth, requireRole("system_admin"), controller.createInstitutionController);

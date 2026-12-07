@@ -11,7 +11,7 @@ export const loginSchema = z.object({
   password: z
     .string()
     .min(12)
-    .max(200),
+    .max(15),
 });
 export const createInstitutionSchema = z.object({
   name: z.string().trim().min(2).max(255),
