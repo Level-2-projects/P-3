@@ -2,6 +2,8 @@ import re
 from . import slots
 ROLES = ("visitor","treating_doctor","ward_nurse","blood_bank_manager","other_staff")
 _ROLE_ALIASES = {
+    "visitor": "visitor",
+    "guest": "visitor",
     "treating_doctor": "treating_doctor",
     "ward_nurse": "ward_nurse",
     "blood_bank_manager": "blood_bank_manager",

@@ -130,11 +130,53 @@ export interface DoctorRequestSummary {
   createdAt: string;
 }
 
+// REPLACE the old `AssistantAskInput` interface at the bottom of lib/api/types.ts with this block.
+
+export type AssistantRole = 'visitor' | 'treating_doctor' | 'blood_bank_manager' | 'other_staff';
+
 export interface AssistantAskInput {
-  message: string;
-  sessionId?: string;
+  sessionId: string;
+  role: AssistantRole;
+  message?: string;
+  choice?: string;
+  /** Only for the patient steps of the request flow. See SEND_PATIENT_STEP_DIGITS. */
+  allowDigits?: boolean;
 }
 
+export interface AssistantChoice {
+  label: string;
+  value: string;
+}
+
+export interface AssistantCard {
+  action: string;
+  label: string;
+  params: Record<string, unknown>;
+}
+
+export interface AssistantQuery {
+  tool: string;
+  params: Record<string, unknown>;
+}
+
+export interface AssistantFlow {
+  name: string;
+  step: string;
+  step_no: number;
+  steps_total: number;
+}
+
+export interface AssistantReply {
+  session_id: string;
+  role: string;
+  text: string;
+  choices: AssistantChoice[];
+  cards: AssistantCard[];
+  query: AssistantQuery | null;
+  expects_text: boolean;
+  handoff: boolean;
+  flow: AssistantFlow | null;
+}
 export type OfferStatus =
   | 'offered' | 'approved' | 'sample_accepted' | 'matched' | 'issued' | 'dispatched'
   | 'received' | 'declined' | 'expired' | 'released' | 'failed' | 'returned';

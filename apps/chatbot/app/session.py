@@ -63,3 +63,4 @@ class SessionStore:
     def _evict_oldest(self) -> None:
         oldest = min(self._items.values(), key=lambda v: v.last_seen)
         del self._items[oldest.id]        
+1
