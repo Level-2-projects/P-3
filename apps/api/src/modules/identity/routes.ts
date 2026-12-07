@@ -1,15 +1,19 @@
 import { Router } from "express";
-
-import {
-  loginController,
-  logoutController,
-  meController,
-} from "./controller.js";
+import { requireRole } from "../../core/auth/require-role.js";
+import * as controller from "./controller.js";
 import { requireAuth } from "../../core/auth/require-auth.js";
 
 const router = Router();
 
-router.post("/login", loginController);
-router.post("/logout", logoutController);
-router.get("/me",requireAuth,meController);
+router.post("/login", controller.loginController);
+router.post("/logout", controller.logoutController);
+router.get("/me",requireAuth,controller.meController);
+
+router.post("/institutions", requireAuth, requireRole("system_admin"), controller.createInstitutionController);
+router.post("/users", requireAuth, requireRole("system_admin","facility_admin"), controller.createUserController);
+router.get("/audit-events", requireAuth, requireRole("system_admin"),controller.getAuditEventsController);
+router.post("/centers", requireAuth, requireRole("system_admin"), controller.createCenterController);
+
+
+
 export default router;

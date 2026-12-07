@@ -21,4 +21,16 @@
       }
   }
 
-
+export type CreateUserErrorCode = "EMAIL_TAKEN" | "FORBIDDEN_INSTITUTION";
+export class CreateUserError extends Error {
+  constructor(public readonly code: CreateUserErrorCode) {
+    super(code);
+    this.name = "CreateUserError";
+  }
+}
+export class CreateCenterError extends Error {
+  constructor(public readonly code: "INSTITUTION_NOT_FOUND") {
+    super(code);
+    this.name = "CreateCenterError";
+  }
+}
