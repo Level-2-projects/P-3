@@ -1,6 +1,14 @@
 import crypto from "node:crypto";
 import type { Request, Response } from "express";
+import { createInstitution, createUser, getAuditEvents,createCenter } from "./service.js";
 
+
+import {
+  loginSchema,
+  createInstitutionSchema,
+  createUserSchema,
+  createCenterSchema,
+} from "./schema.js";
 import {
   getSessionToken,
   setSessionCookie,
@@ -8,8 +16,7 @@ import {
 } from "../../core/auth/session-cookie.js";
 import { hashUserAgent } from "../../core/auth/session-token.js";
 import { revokeSession } from "../../core/auth/session-service.js";
-import { LoginError, type LoginErrorCode } from "./errors.js";
-import { loginSchema } from "./schema.js";
+import { CreateCenterError, LoginError, type LoginErrorCode } from "./errors.js";
 import { loginUser } from "./service.js";
 
 function getRequestId(request: Request): string {
@@ -121,3 +128,104 @@ export async function meController(
     },
   });
 }
+
+export async function createInstitutionController(
+  request: Request,
+  response: Response,
+): Promise<void> {
+  const parsed = createInstitutionSchema.safeParse(request.body);
+
+  //مؤسسه مش تمام
+
+  if (!parsed.success) {
+    response.status(400).json({
+      error: {
+        code: "INVALID_INPUT",
+        message: "Invalid institution data",
+      },
+    });
+    return;
+  }
+
+  const institution = await createInstitution({
+    data: parsed.data,
+    actor: request.user!,
+    requestId: getRequestId(request),
+  });
+
+  response.status(201).json({ institution });
+}
+
+export async function createUserController(
+  request: Request,
+  response: Response,
+): Promise<void> {
+  const parsed = createUserSchema.safeParse(request.body);
+   if (!parsed.success) {
+    response.status(400).json({
+      error: {
+        code: "INVALID_INPUT",
+        message: "Invalid user data",
+      },
+    });
+    return;
+  }
+    const user = await createUser({
+      data : parsed.data,
+      actor: request.user!,
+      requestId: getRequestId(request),
+    });
+
+    response.status(201).json({ user });
+
+  }
+  //-----------------------------------------------------------------------------------------------
+  export async function getAuditEventsController(request: Request, response: Response): 
+  Promise<void> {
+
+  const auditEvents = await getAuditEvents();
+  
+  response.status(200).json({ auditEvents });
+
+  }
+  //------------------------------------------------------------------------------------------------------
+
+  export async function createCenterController(
+  request: Request,
+  response: Response,
+): Promise<void> {
+  const parsed = createCenterSchema.safeParse(request.body);
+
+  if (!parsed.success) {
+    response.status(400).json({
+      error: {
+        code: "INVALID_INPUT",
+        message: "Invalid center data",
+      },
+    });
+    return;
+  }
+
+  try {
+    const center = await createCenter({
+      data: parsed.data,
+      actor: request.user!,
+      requestId: getRequestId(request),
+    });
+
+    response.status(201).json({ center });
+  } catch (error) {
+    if (error instanceof CreateCenterError) {
+      response.status(400).json({
+        error: {
+          code: error.code,
+          message: "Institution not found",
+        },
+      });
+      return;
+    }
+
+    throw error;
+  }
+}
+
