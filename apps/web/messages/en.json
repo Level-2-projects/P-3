@@ -21,7 +21,7 @@
       "passwordPlaceholder": "Enter workstation password",
       "togglePasswordAria": "Toggle password visibility",
       "togglePasswordTitle": "Toggle visibility to prevent fatigue-induced input errors",
-      "lockoutTitle": "Security Notice: 2 attempts remaining",
+      "lockoutTitle": "Security Notice",
       "signInButton": "Sign In",
       "signingIn": "Signing in…",
       "signInError": "Unable to sign in. Check your credentials and try again.",

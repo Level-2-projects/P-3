@@ -58,7 +58,8 @@
     "loading": "جار تحميل المقالات...",
     "error": "تعذر تحميل المقالات حالياً. حاول مرة أخرى.",
     "empty": "لا توجد مقالات منشورة حالياً."
-  },"assistant": {
+  },
+  "assistant": {
     "title": "مساعد BloodNet",
     "subtitle": "يجيب عن استفساراتك فقط. أي إجراء تنفّذه أنت على الشاشة.",
     "open": "افتح",
@@ -70,6 +71,8 @@
     "placeholder": "اكتب سؤالك أو اختر من الأزرار",
     "placeholderText": "اكتب هنا...",
     "send": "إرسال",
+    "buttonTitle": "مساعد BloodNet",
+    "alt": "أيقونة المساعد",
     "errors": {
       "rateLimited": "عدد الرسائل كبير. انتظر قليلًا ثم حاول مرة أخرى.",
       "rejected": "تعذّر قبول هذه الرسالة. حاول صياغتها بشكل مختلف.",
@@ -111,13 +114,32 @@
       "cryo": "راسب بارد",
       "whole_blood": "دم كامل"
     },
-    "priority": { "emergency": "طارئ", "urgent": "عاجل", "routine": "اعتيادي" },
+    "priority": {
+      "emergency": "طارئ",
+      "urgent": "عاجل",
+      "routine": "اعتيادي"
+    },
     "status": {
-      "Open": "مفتوح", "Covered": "مغطّى", "InFulfilment": "قيد التنفيذ", "Completed": "مكتمل",
-      "PartiallyCompleted": "مكتمل جزئيًا", "Unfulfilled": "لم يُنفَّذ", "CancelRequested": "طلب إلغاء", "Cancelled": "ملغي",
-      "offered": "بانتظار موافقتك", "approved": "تمت الموافقة", "sample_accepted": "قُبلت العينة", "matched": "تم اختبار التوافق",
-      "issued": "تم الصرف", "dispatched": "في الطريق", "received": "تم الاستلام", "declined": "مرفوض", "expired": "منتهي",
-      "released": "أُفرج عنه", "failed": "فشل", "returned": "مُرتجع"
+      "Open": "مفتوح",
+      "Covered": "مغطّى",
+      "InFulfilment": "قيد التنفيذ",
+      "Completed": "مكتمل",
+      "PartiallyCompleted": "مكتمل جزئيًا",
+      "Unfulfilled": "لم يُنفَّذ",
+      "CancelRequested": "طلب إلغاء",
+      "Cancelled": "ملغي",
+      "offered": "بانتظار موافقتك",
+      "approved": "تمت الموافقة",
+      "sample_accepted": "قُبلت العينة",
+      "matched": "تم اختبار التوافق",
+      "issued": "تم الصرف",
+      "dispatched": "في الطريق",
+      "received": "تم الاستلام",
+      "declined": "مرفوض",
+      "expired": "منتهي",
+      "released": "أُفرج عنه",
+      "failed": "فشل",
+      "returned": "مُرتجع"
     }
   },
   "footer": {

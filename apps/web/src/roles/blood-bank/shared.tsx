@@ -24,9 +24,7 @@ const UNIT_TONE: Record<UnitStatus, Tone> = {
   Quarantined: 'info', Blocked: 'danger', Released: 'success', Reserved: 'primary', Issued: 'primary',
   InTransit: 'info', Received: 'success', Returned: 'warning', Recalled: 'danger', Expired: 'danger', Discarded: 'neutral',
 };
-export const UnitStatusPill: React.FC<{ status: UnitStatus }> = ({ status }) => (
-  <Pill tone={UNIT_TONE[status]}>{m.unitStatus[status]}</Pill>
-);
+
 
 export const daysLeft = (iso: string) => Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000);
 

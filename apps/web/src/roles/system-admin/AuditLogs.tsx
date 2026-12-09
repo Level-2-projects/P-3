@@ -44,7 +44,10 @@ export const AuditLogs: React.FC = () => {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 
-  const all = q.data?.pages.flatMap((p) => p.items) ?? [];
+  const all = (q.data?.pages ?? [])
+    .flatMap((p) => (Array.isArray(p?.items) ? p.items : []))
+    .filter((r): r is AuditEvent => Boolean(r));
+
   const rows = deniedOnly ? all.filter((r) => r.outcome === 'denied') : all;
   const set = (k: keyof Filters) => (ev: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setDraft((d) => ({ ...d, [k]: ev.target.value }));
   const roleLabel = (r?: string | null) => (r && r in ROLE_META ? ROLE_META[r as UserRole].label : r ?? '—');

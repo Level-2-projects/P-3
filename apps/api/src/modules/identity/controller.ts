@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { Request, Response } from "express";
-import { createInstitution, createUser, getAuditEvents,createCenter } from "./service.js";
+import { createInstitution, createUser, getAuditEvents,createCenter, getInstitutions, getCenters } from "./service.js";
 
 
 import {
@@ -17,7 +17,7 @@ import {
 import { hashUserAgent } from "../../core/auth/session-token.js";
 import { revokeSession } from "../../core/auth/session-service.js";
 import { CreateCenterError, LoginError, type LoginErrorCode } from "./errors.js";
-import { loginUser } from "./service.js";
+import { loginUser,getUsers } from "./service.js";
 
 function getRequestId(request: Request): string {
   const requestId = request.header("x-request-id");
@@ -228,4 +228,22 @@ export async function createUserController(
     throw error;
   }
 }
+export async function getInstitutionsController(request: Request, response: Response):
+Promise<void> {
+  const institutions = await getInstitutions();
 
+  response.status(200).json({ institutions });
+}
+export async function getCentersController(request: Request, response: Response):
+Promise<void> {
+  const centers = await getCenters();
+
+  response.status(200).json({ centers });
+}
+
+export async function getUsersController(request: Request, response: Response):
+Promise<void> {
+  const usersList = await getUsers();
+
+  response.status(200).json({ usersList });
+}
