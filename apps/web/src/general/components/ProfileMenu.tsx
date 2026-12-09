@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useRole } from '../hooks/useRole';
 import { ROLE_META } from '../constants/roles';
-import { identityApi } from '../../lib/api';
 import { Avatar, Pill } from './surface';
 import enMessages from '../../../messages/en.json';
 
@@ -21,7 +20,7 @@ const InfoRow: React.FC<{ icon: string; label: string; value?: string | null }> 
   ) : null;
 
 export const ProfileMenu: React.FC = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { defaultPath } = useRole();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,7 +44,7 @@ export const ProfileMenu: React.FC = () => {
   const signOut = async () => {
     setBusy(true);
     try {
-      await identityApi.logout();
+      await logout();
     } catch {
       /* the session is cleared server-side or already gone */
     } finally {

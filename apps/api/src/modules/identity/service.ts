@@ -3,7 +3,7 @@ import {Request} from "express"
 import { createSession } from "../../core/auth/session-service.js";
 import * as repo from "./repo.js";
 import { checkUserStatus,LoginError,CreateUserError,CreateCenterError } from "./errors.js";
-import type { LoginInput,loginSchema,CreateInstitutionInput,CreateCenterInput } from "./schema.js";
+import type { LoginInput,loginSchema,CreateInstitutionInput,CreateCenterInput,CreateUserInput } from "./schema.js";
 import type { User } from "../../core/db/schema/index.js";
 
 export async function loginUser(input: {
@@ -151,4 +151,17 @@ export async function createCenter(input: {
   });
 
   return center;
+}
+export async function getInstitutions() {
+  const institutions = await repo.readInstitutions();
+  return institutions;
+}
+export async function getCenters() {
+  const centers = await repo.getCenters();
+  return centers;
+}
+
+export async function getUsers() {
+  const usersList = await repo.getUsers();
+  return usersList;
 }

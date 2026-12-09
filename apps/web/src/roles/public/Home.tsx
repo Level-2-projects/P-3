@@ -4,7 +4,6 @@ import { getCenters, getPublishedArticles } from '../../lib/api';
 import arMessages from '../../../messages/ar.json';
 import { Header } from '../../general/components/Header';
 import { Footer } from '../../general/components/Footer';
-import { Chatbot } from '../../general/assistant/Chatbot';
 import { Reveal } from '../../general/components/Reveal';
 
 /** helper: تأخير الـ animation عند الـ mount */
@@ -442,7 +441,6 @@ export const Home: React.FC = () => {
           </section>
         </div>
       </main>
-      <Chatbot />
       <Footer />
     </div>
   );

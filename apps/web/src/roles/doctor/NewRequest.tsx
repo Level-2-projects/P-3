@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -18,6 +18,7 @@ import {
   type BloodGroup, type CreatedRequest, type JsonObject, type PatientLookupResult, type RequestPriority,
 } from '../../lib/api';
 import enMessages from '../../../messages/en.json';
+import { readAssistantPrefill } from '../../general/assistant/prefill';
 
 const m = enMessages.Pages.Doctor.newRequest;
 const c = enMessages.Pages.Doctor.common;
@@ -42,9 +43,9 @@ const schema = z.object({
   fullName: z.string().refine((v) => v.trim().split(/\s+/).filter(Boolean).length >= 4, e.fullName),
   address: z.string().trim().min(5, e.address),
   component: z.string().refine((v) => isComponent(v), e.component),
-  group: z.string().refine((v) => isBloodGroup(v), e.group),
+  group: z.string().refine((v): boolean => isBloodGroup(v), e.group),
   qty: z.string().refine((v) => /^\d{1,2}$/.test(v) && Number(v) >= 1 && Number(v) <= MAX_QTY, e.qty),
-  priority: z.string().refine((v) => isPriority(v), e.priority),
+  priority: z.string().refine((v): boolean => isPriority(v), e.priority),
   hb: z.string().refine((v) => v === '' || (Number(v) >= 5 && Number(v) <= 25), e.hb), // plausibility 5-25 (Appendix A)
   indication: z.string(),
   indicationNote: z.string().max(300, e.note),
@@ -89,13 +90,18 @@ const SummaryRow: React.FC<{ icon: string; label: string; children: React.ReactN
   </div>
 );
 
+
 export const NewRequest: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [params] = useSearchParams();
+  const location = useLocation();
   const [{ defaults, prefilled }] = useState(() => {
-    const p = readPrefill(params);
+    const a = readAssistantPrefill(location.state);
+    const p: Partial<FormValues> = a
+      ? { component: a.component, group: a.group, qty: String(a.qty), priority: a.priority }
+      : readPrefill(params);
     return {
       prefilled: Object.keys(p).length > 0,
       defaults: {
@@ -184,7 +190,7 @@ export const NewRequest: React.FC = () => {
           <span className="material-symbols-outlined text-[20px]">auto_awesome</span>
           {m.prefilled}
         </p>
-      )}  
+      )}
 
       <form onSubmit={submit(false)} noValidate className="space-y-space-lg">
         <div className="grid xl:grid-cols-[1fr_22rem] gap-gutter items-start">

@@ -278,13 +278,13 @@ export async function send<T>(baseUrl: string, path: string, options: RequestOpt
     Accept: 'application/json',
     'X-Request-Id': requestId,
   });
-
+  const isApi = baseUrl === API_BASE_URL;
   let serializedBody: string | undefined;
   if (body !== undefined) {
     serializedBody = JSON.stringify(body);
     headers.set('Content-Type', 'application/json');
   }
-  if (method !== 'GET' && csrfToken) {
+  if (isApi && method !== 'GET' && csrfToken) {
     headers.set('X-CSRF-Token', csrfToken);
   }
   if (method === 'POST' && idempotencyKey) {
@@ -295,7 +295,7 @@ export async function send<T>(baseUrl: string, path: string, options: RequestOpt
     method,
     headers,
     body: serializedBody,
-    credentials: 'same-origin',
+    credentials: isApi ? 'same-origin' : 'omit',
     cache: 'no-store',
     redirect: 'error',
     referrerPolicy: 'same-origin',

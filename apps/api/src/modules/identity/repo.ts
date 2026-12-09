@@ -135,6 +135,9 @@ export async function createInstitutionAuditEvent(input: {
     requestId: input.requestId,
   });
 }
+export async function readInstitutions() {
+  return await db.select().from(institutions);
+}
 //-------------------------------------------------
 //users
 export async function createUser(data: {
@@ -165,6 +168,11 @@ export async function createUser(data: {
 
   return user;
 }
+export async function getUsers(){
+  const usersList = await db.select().from(users);
+  return usersList;
+}
+//-------------------------------------------------
 export async function createAuditEvent(input: {
   actor: User;
   action: string;
@@ -219,4 +227,7 @@ export async function createCenter(data: {
 
   return center;
 }
-
+export async function getCenters() {
+  const centers = await db.select().from(bloodCenters);
+  return centers;
+}

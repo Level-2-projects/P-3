@@ -356,3 +356,4 @@ export interface PatientIdentity { fullName: string; nationalId: string; address
 export interface TemperatureLog {
   id: string; deviceLabel: string; valueC: number; recordedAt: string; deviation: boolean; actionTaken?: string | null;
 }
+export type PrintableDocument = PrintDoc;
