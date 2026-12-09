@@ -1,4 +1,6 @@
+import re
 from dataclasses import dataclass, field
+from ..data import load
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from ..pipeline.normalize import normalize
@@ -35,9 +37,31 @@ def _content_words(normalized: str)-> set[str]:
 def _prepare(text: str)-> str:
     return " ".join(_stem(t) for t in text.split())
 
+def _load_synonyms() -> list[tuple[str, str]]:
+    try:
+        raw = load("synonyms.json")
+    except FileNotFoundError:
+        return []
+    pairs = []
+    for main, variants in raw.items():
+        m = normalize(main)
+        for v in variants:
+            v = normalize(v)
+            if v and v != m:
+                pairs.append((v, m))
+    pairs.sort(key=lambda p: len(p[0]), reverse=True)  # الجمل الطويلة الأول
+    return pairs
+
+def apply_synonyms(text: str, pairs: list[tuple[str, str]]) -> str:
+    text = f" {text} "
+    for variant, main in pairs:
+        text = re.sub(rf"(?<=\s)(?:ال)?{re.escape(variant)}(?=\s)", main, text)
+    return " ".join(text.split())
+
 class KbIndex:
     def __init__(self, articles: list[Article], min_score: float = 0.35, min_margin: float = 0.08, suggestions: int = 3):
         self.articles = articles
+        self._synonyms = _load_synonyms()
         self.min_score = min_score
         self.min_margin = min_margin
         self.suggestion_count = suggestions
@@ -47,17 +71,19 @@ class KbIndex:
         
         for i , art in enumerate(articles):
             for phrase in [art.question, *art.keywords]:
-                text = normalize(phrase)
+                text = apply_synonyms(normalize(phrase), self._synonyms)
                 if text :
                     self._phrases.append(text)
                     self._owner.append(i)
         self.vocabulary: set[str] = {w for p in self._phrases for w in p.split()}
+        self.vocabulary |= {w for v, _ in self._synonyms for w in v.split()}
         self._vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), sublinear_tf=True, preprocessor=_prepare)
         self._matrix = self._vectorizer.fit_transform(self._phrases) if self._phrases else None
     def by_id (self, article_id: str)-> Article | None:
         return self._by_id.get(str(article_id))
                 
     def search(self, normalized_query: str)-> SearchResult:
+        normalized_query = apply_synonyms(normalized_query, self._synonyms)
         if self._matrix is None or not normalized_query:
             return SearchResult(None, 0.0, 0.0, [])
         scores = cosine_similarity(self._vectorizer.transform([normalized_query]), self._matrix)[0]   
