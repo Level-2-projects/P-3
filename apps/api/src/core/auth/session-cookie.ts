@@ -3,7 +3,7 @@ function getCookieAttributes(): string[] {
   const attributes = [
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
+    "SameSite=Lax", //the same site attribute is set to Lax to allow the cookie to be sent with top-level navigations and GET requests initiated by third-party websites, while still providing some protection against cross-site request forgery (CSRF) attacks.
   ];
 
   if (process.env.APP_ENV === "production") {

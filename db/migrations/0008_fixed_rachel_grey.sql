@@ -1,0 +1,2 @@
+ALTER TABLE "blood_units" ADD COLUMN "expiry_policy_version_id" uuid;--> statement-breakpoint
+ALTER TABLE "blood_units" ADD CONSTRAINT "blood_units_expiry_policy_version_id_policy_versions_id_fk" FOREIGN KEY ("expiry_policy_version_id") REFERENCES "public"."policy_versions"("id") ON DELETE restrict ON UPDATE no action;

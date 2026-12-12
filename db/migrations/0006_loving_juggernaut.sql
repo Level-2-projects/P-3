@@ -1,0 +1,1 @@
+ALTER TABLE "patients" ADD COLUMN "key_ver" integer DEFAULT 0 NOT NULL;

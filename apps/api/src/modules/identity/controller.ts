@@ -1,6 +1,17 @@
 import crypto from "node:crypto";
 import type { Request, Response } from "express";
-import { createInstitution, createUser, getAuditEvents,createCenter } from "./service.js";
+import {
+  createCenter,
+  createCenterLicense,
+  createInstitution,
+  createUser,
+  getAuditEvents,
+  listCenterLicenses,
+  listCenters,
+  listInstitutions,
+  listUsers,
+  updateUserStatus,
+} from "./service.js";
 
 
 import {
@@ -8,6 +19,8 @@ import {
   createInstitutionSchema,
   createUserSchema,
   createCenterSchema,
+  createCenterLicenseSchema,
+  updateUserStatusSchema,
 } from "./schema.js";
 import {
   getSessionToken,
@@ -16,13 +29,43 @@ import {
 } from "../../core/auth/session-cookie.js";
 import { hashUserAgent } from "../../core/auth/session-token.js";
 import { revokeSession } from "../../core/auth/session-service.js";
-import { CreateCenterError, LoginError, type LoginErrorCode } from "./errors.js";
+import {
+  CreateCenterError,
+  CreateUserError,
+  IdentityConflictError,
+  LoginError,
+  type LoginErrorCode,
+} from "./errors.js";
 import { loginUser } from "./service.js";
 
 function getRequestId(request: Request): string {
   const requestId = request.header("x-request-id");
 
   return requestId && requestId.length > 0 ? requestId : crypto.randomUUID();
+}
+
+function getListLimit(request: Request, response: Response): number | null {
+  const raw = request.query.limit;
+  if (raw === undefined) {
+    return 100;
+  }
+
+  if (typeof raw !== "string" || !/^\d+$/.test(raw)) {
+    response.status(400).json({
+      error: { code: "INVALID_INPUT", message: "Invalid limit" },
+    });
+    return null;
+  }
+
+  const limit = Number(raw);
+  if (!Number.isSafeInteger(limit) || limit < 1) {
+    response.status(400).json({
+      error: { code: "INVALID_INPUT", message: "Invalid limit" },
+    });
+    return null;
+  }
+
+  return Math.min(limit, 100);
 }
 
 function getLoginErrorResponse(code: LoginErrorCode) {
@@ -170,15 +213,41 @@ export async function createUserController(
     });
     return;
   }
+
+  try {
     const user = await createUser({
-      data : parsed.data,
+      data: parsed.data,
       actor: request.user!,
       requestId: getRequestId(request),
     });
 
     response.status(201).json({ user });
-
+  } catch (error) {
+    if (error instanceof CreateUserError) {
+      const status =
+        error.code === "EMAIL_TAKEN"
+          ? 409
+          : error.code === "FORBIDDEN_INSTITUTION" ||
+              error.code === "CENTER_INSTITUTION_MISMATCH"
+            ? 403
+            : 404;
+      response.status(status).json({
+        error: {
+          code: error.code,
+          message:
+            error.code === "EMAIL_TAKEN"
+              ? "Email is already registered"
+              : error.code === "FORBIDDEN_INSTITUTION" ||
+                  error.code === "CENTER_INSTITUTION_MISMATCH"
+                ? "The resource is outside your institution"
+                : "Institution or center not found",
+        },
+      });
+      return;
+    }
+    throw error;
   }
+}
   //-----------------------------------------------------------------------------------------------
   export async function getAuditEventsController(request: Request, response: Response): 
   Promise<void> {
@@ -227,5 +296,163 @@ export async function createUserController(
 
     throw error;
   }
+}
+
+  export async function createCenterLicenseController(
+    request: Request,
+    response: Response,
+  ): Promise<void> {
+    const centerId = request.params.id;
+    if (typeof centerId !== "string") {
+      response.status(400).json({
+        error: { code: "INVALID_INPUT", message: "Invalid center id" },
+      });
+      return;
+    }
+
+    const parsed = createCenterLicenseSchema.safeParse(request.body);
+    if (!parsed.success) {
+      response.status(400).json({
+        error: { code: "INVALID_INPUT", message: "Invalid license data" },
+      });
+      return;
+    }
+
+    try {
+      const license = await createCenterLicense({
+        centerId,
+        data: parsed.data,
+        actor: request.user!,
+        requestId: getRequestId(request),
+      });
+
+      if (!license) {
+        response.status(404).json({
+          error: { code: "CENTER_NOT_FOUND", message: "Center not found" },
+        });
+        return;
+      }
+
+      response.status(201).json({ license });
+    } catch (error) {
+      if (error instanceof IdentityConflictError) {
+        response.status(409).json({
+          error: { code: error.code, message: "License already exists" },
+        });
+        return;
+      }
+      throw error;
+    }
+  }
+
+  export async function updateUserStatusController(
+    request: Request,
+    response: Response,
+  ): Promise<void> {
+    const userId = request.params.id;
+    if (typeof userId !== "string") {
+      response.status(400).json({
+        error: { code: "INVALID_INPUT", message: "Invalid user id" },
+      });
+      return;
+    }
+
+    const parsed = updateUserStatusSchema.safeParse(request.body);
+    if (!parsed.success) {
+      response.status(400).json({
+        error: { code: "INVALID_INPUT", message: "Invalid user status" },
+      });
+      return;
+    }
+
+    try {
+      const user = await updateUserStatus({
+        userId,
+        data: parsed.data,
+        actor: request.user!,
+        requestId: getRequestId(request),
+      });
+
+      if (!user) {
+        response.status(404).json({
+          error: { code: "USER_NOT_FOUND", message: "User not found" },
+        });
+        return;
+      }
+
+      response.status(200).json({ user });
+    } catch (error) {
+      if (error instanceof IdentityConflictError) {
+        response.status(409).json({
+          error: { code: error.code, message: "User status cannot be changed" },
+        });
+        return;
+      }
+      throw error;
+    }
+  }
+
+  export async function listInstitutionsController(
+    request: Request,
+    response: Response,
+  ): Promise<void> {
+    const limit = getListLimit(request, response);
+    if (limit === null) return;
+
+    const items = await listInstitutions(limit);
+    response.status(200).json({
+      items,
+      total: items.length,
+      nextCursor: null,
+    });
+  }
+
+  export async function listCentersController(
+    request: Request,
+    response: Response,
+  ): Promise<void> {
+    const limit = getListLimit(request, response);
+    if (limit === null) return;
+
+    const items = await listCenters({ actor: request.user!, limit });
+    response.status(200).json({ items, total: items.length, nextCursor: null });
+  }
+
+  export async function listUsersController(
+    request: Request,
+    response: Response,
+  ): Promise<void> {
+    const limit = getListLimit(request, response);
+    if (limit === null) return;
+
+    const items = await listUsers({ actor: request.user!, limit });
+    response.status(200).json({ items, total: items.length, nextCursor: null });
+  }
+
+  export async function listCenterLicensesController(
+    request: Request,
+    response: Response,
+  ): Promise<void> {
+    const centerId = request.params.id;
+    if (typeof centerId !== "string") {
+      response.status(400).json({
+        error: { code: "INVALID_INPUT", message: "Invalid center id" },
+      });
+      return;
+    }
+
+    const licenses = await listCenterLicenses({
+      actor: request.user!,
+      centerId,
+    });
+
+    if (!licenses) {
+      response.status(404).json({
+        error: { code: "CENTER_NOT_FOUND", message: "Center not found" },
+      });
+      return;
+    }
+
+    response.status(200).json(licenses);
 }
 
