@@ -12,9 +12,9 @@ import { formatDateTime } from '../../general/utils/formatters';
 import { requestsApi, transfersApi, type BankOffer, type BloodGroup, type PatientIdentity } from '../../lib/api';
 import { useBankAction, useBankOffers } from './hooks';
 import { BankLayout, fulfilmentSteps, nextStep, useUnitDrawer } from './shared';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/bank.json';
 
-const m = enMessages.Pages.Bank;
+const m = enMessages.Bank;
 const f = m.fulfilment;
 const IN_FULFILMENT = ['approved', 'sample_accepted', 'matched', 'issued', 'dispatched'];
 

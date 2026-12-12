@@ -1,0 +1,28 @@
+{
+    "footer": {
+        "copyright": "جميع الحقوق محفوظة © 2026  (BloodNet) - وزارة الصحة والسكان - جمهورية مصر العربية",
+        "Copyright label": "حقوق النشر",
+        "Phones label": "تواصل معنا",
+        "Phones": [
+            {
+                "label": " الخط الساخن لوزارة الصحة والسكان",
+                "number": " 105 "
+            },
+            {
+                "label": " رقم الطوارئ",
+                "number": " 123 "
+            }
+        ],
+        "Links label": "روابط مهمة",
+        "links": [
+            {
+                "label": "وزارة الصحة والسكان",
+                "url": "https://www.mohp.gov.eg"
+            },
+            {
+                "label": "سياسة الخصوصية",
+                "url": "/privacy-policy"
+            }
+        ]
+    }
+}

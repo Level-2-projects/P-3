@@ -1,0 +1,7 @@
+{
+    "Notfound": {
+      "error": "Error 404",
+      "type": "Page not found",
+      "backHome": "Home"
+    }
+}

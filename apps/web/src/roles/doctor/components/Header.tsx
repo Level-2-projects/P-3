@@ -1,8 +1,8 @@
 import React from 'react';
-import { useAuth } from '../../general/hooks/useAuth';
-import enMessages from '../../../messages/en.json';
+import { useAuth } from '../../../general/hooks/useAuth';
+import messages from '../../../../messages/en/doctor.json';
 
-const m = enMessages.Pages.Doctor.header;
+const m = messages.Doctor.header;
 
 const initials = (name?: string) =>
   (name ?? '')

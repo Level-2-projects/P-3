@@ -16,9 +16,9 @@ import {
 } from '../../lib/api';
 import { countOf, useBankAction, useExpiredUnits, useExpiringUnits } from './hooks';
 import { BankLayout, DaysLeft, UnitStatusPill, useUnitDrawer } from './shared';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/bank.json';
 
-const m = enMessages.Pages.Bank;
+const m = enMessages.Bank;
 const iv = m.inventory;
 type Tab = 'stock' | 'expiry' | 'evaluation' | 'temperature';
 const TABS: Tab[] = ['stock', 'expiry', 'evaluation', 'temperature'];

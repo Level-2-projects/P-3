@@ -1,5 +1,5 @@
 import React from 'react';
-import arMessages from '../../../messages/ar.json';
+import arMessages from '../../../messages/ar/footer.json';
 
 export const Footer: React.FC = () => {
     const { footer } = arMessages;

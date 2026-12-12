@@ -1,15 +1,15 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { btnPrimary, btnSecondary } from '../../general/components/form';
-import { ErrorAlert, ListSkeleton, PageContainer } from '../../general/components/states';
-import { errorText } from '../../lib/apiErrors';
-import { formatDateTime } from '../../general/utils/formatters';
-import { documentsApi, requestsApi, type PrintDoc } from '../../lib/api';
-import enMessages from '../../../messages/en.json';
+import { btnPrimary, btnSecondary } from '../../../general/components/form';
+import { ErrorAlert, ListSkeleton, PageContainer } from '../../../general/components/states';
+import { errorText } from '../../../lib/apiErrors';
+import { formatDateTime } from '../../../general/utils/formatters';
+import { documentsApi, requestsApi, type PrintDoc } from '../../../lib/api';
+import Messages from '../../../../messages/en/doctor.json';
 
-const m = enMessages.Pages.Doctor.print;
-const c = enMessages.Pages.Doctor.common;
+const m = Messages.Doctor.print;
+const c = Messages.Doctor.common;
 
 export const PrintDocument: React.FC = () => {
   const { type, id } = useParams<{ type: string; id: string }>();

@@ -10,10 +10,10 @@ import { errorMessage } from '../../lib/apiErrors';
 import { contentApi, type KbAdminArticle, type KbStatus } from '../../lib/api';
 import { AdminLayout } from './AdminLayout';
 import { useKb } from './hooks';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/admin.json';
 
-const m = enMessages.Pages.Admin.content;
-const cm = enMessages.Pages.Admin.common;
+const m = enMessages.Admin.content;
+const cm = enMessages.Admin.common;
 const e = m.errors;
 const TONE: Record<KbStatus, Tone> = { draft: 'neutral', pending: 'warning', published: 'success', rejected: 'danger' };
 

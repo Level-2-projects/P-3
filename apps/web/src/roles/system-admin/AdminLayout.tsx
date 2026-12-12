@@ -1,9 +1,9 @@
 import React from 'react';
 import { PageContainer } from '../../general/components/states';
 import { SubNav } from '../../general/components/surface';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/admin.json';
 
-const n = enMessages.Pages.Admin.nav;
+const n = enMessages.Admin.nav;
 const NAV = [
   { to: '/system-admin/dashboard', label: n.dashboard, icon: 'space_dashboard' },
   { to: '/system-admin/institutions', label: n.institutions, icon: 'domain' },

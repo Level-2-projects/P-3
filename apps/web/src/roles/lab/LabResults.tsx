@@ -11,9 +11,9 @@ import { formatDateTime } from '../../general/utils/formatters';
 import { newIdempotencyKey, testingApi, type JsonObject, type LabOrder, type LabUnit, type ResultStatus } from '../../lib/api';
 import { ABO_RH_CODE, awaitingReview, pendingOrders, useLabAction, useLabUnits } from './hooks';
 import { GroupPicker, LabLayout, ResultPill, testLabel } from './shared';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/lab.json';
 
-const m = enMessages.Pages.Lab;
+const m = enMessages.Lab;
 const r = m.results;
 
 const OPTIONS: { value: Exclude<ResultStatus, 'determined'>; hotkey: string; checked: string }[] = [

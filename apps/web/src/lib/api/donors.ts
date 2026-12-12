@@ -1,7 +1,11 @@
-import { action, lookup, patch, seg } from './client';
-import type { IdentifierLookupInput, JsonObject, MutationOptions } from './types';
+import { action, lookup, patch, read, seg } from './client';
+import type { DonorVisit, IdentifierLookupInput, JsonObject, MutationOptions, PaginatedResponse } from './types';
 
 export const donorsApi = {
+  /** NOT in SAD 10.3 yet. The backend must add it. */
+  listVisits: (status: DonorVisit['status'], signal?: AbortSignal) =>
+    read<PaginatedResponse<DonorVisit>>('/visits', { status, limit: 100 }, signal),
+
   lookupByNationalId: <T = unknown>(input: IdentifierLookupInput, signal?: AbortSignal) =>
     lookup<T>('/donors/lookup', input, signal),
 

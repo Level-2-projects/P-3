@@ -1,0 +1,29 @@
+{
+     "Login": {
+    "common": {
+      "brandName": "BloodNet",
+      "serviceSubtitle": "National Blood Transfusion Services",
+      "logoAlt": "BloodNet Logo",
+      "ministryEmblemAlt": "Ministry of Health and Population Emblem"
+    },
+    "auth": {
+      "networkError": "Can't reach the server. Check your connection.",
+      "lockoutMessage": "Too many attempts. Try again in 15 minutes.",
+      "portalSubtitle": "Clinical Staff & Medical Portal",
+      "emailLabel": "Institutional Email",
+      "emailPlaceholder": "staff.name@bloodnet.gov.eg",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter workstation password",
+      "togglePasswordAria": "Toggle password visibility",
+      "togglePasswordTitle": "Toggle visibility to prevent fatigue-induced input errors",
+      "lockoutTitle": "Security Notice",
+      "signInButton": "Sign In",
+      "signingIn": "Signing in…",
+      "signInError": "Unable to sign in. Check your credentials and try again.",
+      "signInSuccess": "Signed in successfully.",
+      "enterKeyHint": "Enter",
+      "donorPrompt": "Are you a voluntary donor?",
+      "donorPortalLink": "Go to the public portal & center locator →"
+    }
+  }
+}

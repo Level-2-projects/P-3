@@ -357,3 +357,18 @@ export interface TemperatureLog {
   id: string; deviceLabel: string; valueC: number; recordedAt: string; deviation: boolean; actionTaken?: string | null;
 }
 export type PrintableDocument = PrintDoc;
+
+export interface DonorLookupResult {
+  found: boolean; donorId?: string; fullName?: string; lastDonationAt?: string | null;
+  fitness?: 'fit' | 'deferred_temp' | 'deferred_perm'; deferredUntil?: string | null;
+}
+export interface DonorVisit {
+  id: string; donorName: string; arrivedAt: string; lastDonationAt?: string | null;
+  status: 'screening' | 'accepted';
+  assessment?: { weightKg: number; hbGdl: number; systolic: number; diastolic: number; pulse: number; temperatureC: number } | null;
+}
+export interface ReleaseUnit {
+  id: string; unitNumber: string; bloodGroup?: BloodGroup | null; component: BloodComponent;
+  status: UnitStatus; expiryAt: string;
+  results: { testCode: string; resultStatus?: ResultStatus | null; value?: string | null; reviewed: boolean }[];
+}

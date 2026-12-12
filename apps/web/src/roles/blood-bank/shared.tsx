@@ -14,9 +14,9 @@ import {
   type BankOffer, type UnitDetail, type UnitStatus,
 } from '../../lib/api';
 import { useBankAction } from './hooks';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/bank.json';
 
-const m = enMessages.Pages.Bank;
+const m = enMessages.Bank;
 
 /* ---------- small helpers ---------- */
 

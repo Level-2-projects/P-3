@@ -1,7 +1,11 @@
 import { action, pageParams, read, seg } from './client';
-import type { JsonObject, MutationOptions, PaginatedResponse, PaginationParams } from './types';
+import type { JsonObject, MutationOptions, PaginatedResponse, PaginationParams, ReleaseUnit } from './types';
 
 export const testingApi = {
+  /** NOT in SAD 10.3 yet. The backend must add it. */
+  listReleaseQueue: (stage: 'release' | 'decision', signal?: AbortSignal) =>
+    read<PaginatedResponse<ReleaseUnit>>('/release-queue', { stage, limit: 100 }, signal),
+
   getUnitByCode: <T = unknown>(code: string, signal?: AbortSignal) =>
     read<T>(`/units/${seg(code, 'unitCode')}`, undefined, signal),
 

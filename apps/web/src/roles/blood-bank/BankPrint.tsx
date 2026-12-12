@@ -6,9 +6,9 @@ import { ErrorAlert, ListSkeleton, PageContainer } from '../../general/component
 import { PrintSheet } from '../../general/components/PrintSheet';
 import { errorMessage } from '../../lib/apiErrors';
 import { documentsApi, type PrintableDocument } from '../../lib/api';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/bank.json';
 
-const m = enMessages.Pages.Bank.print;
+const m = enMessages.Bank.print;
 
 export const BankPrint: React.FC = () => {
   const { type, id } = useParams<{ type: string; id: string }>();
@@ -31,7 +31,7 @@ export const BankPrint: React.FC = () => {
       </div>
       {!valid && <ErrorAlert message={m.invalid} />}
       {valid && isLoading && <ListSkeleton rows={4} />}
-      {valid && isError && <ErrorAlert message={errorMessage(error)} retryLabel={enMessages.Pages.Bank.common.retry} onRetry={() => void refetch()} />}
+      {valid && isError && <ErrorAlert message={errorMessage(error)} retryLabel={enMessages.Bank.common.retry} onRetry={() => void refetch()} />}
       {data && <PrintSheet doc={data} numberLabel={m.number} />}
     </PageContainer>
   );
