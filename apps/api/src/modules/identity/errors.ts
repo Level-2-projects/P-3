@@ -21,7 +21,12 @@
       }
   }
 
-export type CreateUserErrorCode = "EMAIL_TAKEN" | "FORBIDDEN_INSTITUTION";
+export type CreateUserErrorCode =
+  | "EMAIL_TAKEN"
+  | "FORBIDDEN_INSTITUTION"
+  | "INSTITUTION_NOT_FOUND"
+  | "CENTER_NOT_FOUND"
+  | "CENTER_INSTITUTION_MISMATCH";
 export class CreateUserError extends Error {
   constructor(public readonly code: CreateUserErrorCode) {
     super(code);
@@ -32,5 +37,16 @@ export class CreateCenterError extends Error {
   constructor(public readonly code: "INSTITUTION_NOT_FOUND") {
     super(code);
     this.name = "CreateCenterError";
+  }
+}
+
+export type IdentityConflictCode =
+  | "DUPLICATE_LICENSE"
+  | "CANNOT_CHANGE_OWN_STATUS";
+
+export class IdentityConflictError extends Error {
+  constructor(public readonly code: IdentityConflictCode) {
+    super(code);
+    this.name = "IdentityConflictError";
   }
 }

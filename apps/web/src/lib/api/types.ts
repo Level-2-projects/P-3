@@ -234,7 +234,7 @@ export type InstitutionKind = 'hospital' | 'university' | 'health_body';
 export type LicenseActivity = 'collect' | 'test' | 'store' | 'issue';
 
 export interface AdminInstitution {
-  id: string; name: string; kind: InstitutionKind; governorate: string;
+  id: string; name: string; kind: InstitutionKind; governorate: string | null;
   status: 'active' | 'suspended'; centersCount?: number; usersCount?: number;
 }
 export interface CenterLicense {
@@ -244,7 +244,7 @@ export interface CenterLicense {
 export interface AdminCenter {
   id: string; name: string; type: 'collection' | 'storage';
   institutionId?: string | null; institutionName?: string | null;
-  lat: number; lng: number; status: 'active' | 'suspended'; licenses?: CenterLicense[];
+  lat: number | null; lng: number | null; status: 'active' | 'suspended'; licenses?: CenterLicense[];
 }
 export interface AdminUser {
   id: string; email: string; name?: string; role: UserRole;

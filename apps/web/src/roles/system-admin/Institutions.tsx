@@ -85,7 +85,7 @@ const InstitutionModal: React.FC<{ open: boolean; onClose: () => void }> = ({ op
 /* ---------------- Create center ---------------- */
 const centerSchema = z.object({
   name: z.string().trim().min(3, e.name),
-  type: z.string().refine((v) => v === 'collection' || v === 'storage', e.type),
+  type: z.enum(['collection', 'storage']),
   institutionId: z.string(),
   lat: z.string().refine((v) => num(v) && Number(v) >= 22 && Number(v) <= 32, e.lat),
   lng: z.string().refine((v) => num(v) && Number(v) >= 24 && Number(v) <= 37, e.lng),
@@ -100,7 +100,7 @@ const CenterModal: React.FC<{ open: boolean; onClose: () => void; institutions: 
   });
   const create = useMutation({
     mutationFn: (v: CenterValues) =>
-      identityApi.createCenter({ name: v.name.trim(), type: v.type, institutionId: v.institutionId || null, lat: Number(v.lat), lng: Number(v.lng) }),
+      identityApi.createCenter({ name: v.name.trim(), type: v.type, institutionId: v.institutionId || null, latitude: Number(v.lat), longitude: Number(v.lng) }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['admin', 'centers'] });
       reset();

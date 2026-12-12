@@ -527,7 +527,7 @@ Build order follows the migrations. **Bold** columns are required. `enc` means e
 
 | Table | Key columns | Rules |
 |---|---|---|
-| `blood_units` | **id, donation_id, unit_number** (unique), label_code, component_type, abo, rh, **status, expiry_at, center_id, version**, expiry_exception | `status` only changes through `transition_unit()` |
+| `blood_units` | **id, donation_id, unit_number** (unique), label_code, component_type, abo, rh, **status, expiry_at, expiry_policy_version_id, center_id, version**, expiry_exception | `status` only changes through `transition_unit()`; expiry policy is pinned at collection |
 | `unit_events` | **id, unit_id, event_type, from_status, to_status, actor_id, event_at, recorded_at**, late_entry, reason_code, meta | Append only |
 | `unit_status_transitions` | **from_status, to_status, allowed_roles** | Seed. Source of truth for allowed moves |
 
@@ -673,7 +673,7 @@ stateDiagram-v2
 **Terminal states:** `Received`, `Discarded`.
 
 ### 7.2 Release gate (`unit_release_ready`)
-A database function returns `ok` plus a list of failures. `transition_unit(..., 'Released')` calls it.
+A database function returns `ok` plus a list of failures. The status-change trigger calls it whenever `transition_unit(..., 'Released')` attempts the transition.
 
 | # | Condition |
 |---|---|
@@ -683,7 +683,7 @@ A database function returns `ok` plus a list of failures. `transition_unit(..., 
 | G4 | Every current infection-test result has a confirmed technical review by a user different from the performer (1.1) |
 | G5 | A physician approval exists for the exact result set (`results_hash`). The physician entered no result for this unit |
 | G6 | ABO and Rh are determined and reviewed. The blood group is covered here, not by G2 to G4 (1.1) |
-| G7 | The unit is not expired, and expiry was computed under the active policy |
+| G7 | The unit is not expired, and expiry is within the verified shelf-life rule recorded at collection |
 | G8 | No open hold, recall, or quality exception |
 | G9 | The policy version used is recorded |
 
@@ -697,7 +697,7 @@ One physician action writes `result_approvals` and `release_decisions` in a sing
 1. Looks up the **actor's role and scope from `users`**, not from caller input.
 2. Locks the unit row `FOR UPDATE` and checks `expected_version`.
 3. Checks `(from_status, to_status)` and the actor role against `unit_status_transitions`.
-4. Checks the guard conditions for that transition.
+4. Checks the guard conditions for that transition. The status trigger also enforces the release gate before a unit can become `Released`.
 5. Updates the unit and inserts a `unit_events` row in the same transaction.
 
 Hardening:
@@ -763,7 +763,7 @@ Two centers may open visits for the same donor. They cannot both complete a dona
 
 | # | Invariant | Enforced by |
 |---|---|---|
-| I1 | No release unless G1 to G9 | `unit_release_ready` in `transition_unit` |
+| I1 | No release unless G1 to G9 | `unit_release_ready` in the status-change trigger |
 | I2 | A unit has at most one active reservation | Partial unique index plus `FOR UPDATE SKIP LOCKED` plus status check |
 | I3 | Status changes only through `transition_unit` | Trigger plus privileges |
 | I4 | History tables are append-only | Trigger plus `REVOKE` |
@@ -822,7 +822,7 @@ sequenceDiagram
   CP->>API: approve results and release
   API->>DB: BEGIN
   API->>DB: INSERT result_approvals, release_decisions
-  API->>DB: transition_unit(Released) runs release gate
+  API->>DB: transition_unit(Released); status trigger runs release gate
   API->>DB: COMMIT or ROLLBACK with failed gates
   API-->>CP: Released, or list of failed conditions
 ```
@@ -993,7 +993,7 @@ Paper is part of the real workflow, so printed documents are first-class.
 | requests | `GET /requests/:id/form` | treating_doctor | Print view |
 | requests | `POST /requests/:id/cancel` | treating_doctor | |
 | requests | `GET /inbox/requests` | BM | Requests routed to this center |
-| requests | `POST /requests/:id/offers` | BM | Accept, partial, decline |
+| requests | `POST /requests/:id/offers` | BM | `Idempotency-Key` required. Body: `decision: accept` (remaining quantity), `partial` (`qtyOffered`), or `decline` (optional reason). Accept/partial reserves exact-group, exact-component units FEFO for 60 minutes in one transaction |
 | requests | `POST /offers/:id/approve` | treating_doctor | |
 | requests | `POST /offers/:id/paper-verification` | BM | Signed and stamped form received |
 | requests | `POST /offers/:id/patient-sample` | BM | EDTA, label verification |
@@ -1310,7 +1310,7 @@ Three different things get mixed up. Keep them apart.
 | `donor.temp.max_c` | 37.0 | down | 37.0 | unverified |
 | `donor.interval.days` (male/female) | after confirmation of "3 and 4 months" | up | after confirmation | unverified |
 | `donor.glucose.*` | no rule until a verified source exists. Value recorded only | n/a | n/a | not defined |
-| `unit.shelf_life.days` per component and solution | after confirmation | down | after confirmation | unverified |
+| `unit.shelf_life.days` per component and solution | Must be verified before collection; pinned to the unit | down | after confirmation | unverified; collection is blocked until configured |
 | `unit.storage.temp_c` per component (1.1) | red cells 2 to 6 (demo value) | narrow | same | unverified |
 | `lab.required_tests` | HBsAg, HCV Ab, HIV 1+2 Ab, Syphilis Ab (infection tests, G2 to G4), ABO/Rh (blood group, G6) | add only | minimum list from the regulation | source found (infection tests) |
 | `ops.routing.radius_km` | 10, 25, 50 | none | operational | n/a |

@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { bloodCenters } from "../1-core/blood-centers.js";
+import { policyVersions } from "../2-policy/policy-versions.js";
 import { donations } from "../3-donors/donations.js";
 import { aboGroupEnum, rhTypeEnum, unitStatusEnum } from "./enums.js";
 
@@ -37,6 +38,11 @@ export const bloodUnits = pgTable(
       withTimezone: true,
       mode: "date",
     }).notNull(),
+
+    expiryPolicyVersionId: uuid("expiry_policy_version_id").references(
+      () => policyVersions.id,
+      { onDelete: "restrict" },
+    ),
 
     centerId: uuid("center_id")
       .notNull()

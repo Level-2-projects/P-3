@@ -25,3 +25,9 @@ export const rhTypeEnum = pgEnum("rh_type", [
   "positive",
   "negative",
 ]);
+
+export const unitEvaluationOutcomeEnum = pgEnum("unit_evaluation_outcome", [
+  "pass",
+  "fail",
+  "discard",
+]);

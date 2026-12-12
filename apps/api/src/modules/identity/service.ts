@@ -2,8 +2,21 @@ import argon2 from "argon2";
 import {Request} from "express"
 import { createSession } from "../../core/auth/session-service.js";
 import * as repo from "./repo.js";
-import { checkUserStatus,LoginError,CreateUserError,CreateCenterError } from "./errors.js";
-import type { LoginInput,loginSchema,CreateInstitutionInput,CreateCenterInput,CreateUserInput } from "./schema.js";
+import {
+  checkUserStatus,
+  CreateCenterError,
+  CreateUserError,
+  IdentityConflictError,
+  LoginError,
+} from "./errors.js";
+import type {
+  CreateCenterInput,
+  CreateCenterLicenseInput,
+  CreateInstitutionInput,
+  CreateUserInput,
+  LoginInput,
+  UpdateUserInput,
+} from "./schema.js";
 import type { User } from "../../core/db/schema/index.js";
 
 export async function loginUser(input: {
@@ -88,13 +101,26 @@ export async function createUser(input: {
     throw new CreateUserError("FORBIDDEN_INSTITUTION");
   }
 
+  if (!(await repo.findInstitutionById(data.institutionId))) {
+    throw new CreateUserError("INSTITUTION_NOT_FOUND");
+  }
+  if (data.centerId) {
+    const center = await repo.findCenterById(data.centerId);
+    if (!center) {
+      throw new CreateUserError("CENTER_NOT_FOUND");
+    }
+    if (center.institutionId !== data.institutionId) {
+      throw new CreateUserError("CENTER_INSTITUTION_MISMATCH");
+    }
+  }
+
   const passwordHash = await argon2.hash(data.password);
 
   let user;
   try {
     user = await repo.createUser({
       institutionId: data.institutionId,
-      centerId : data.centerId!,
+      centerId: data.centerId ?? null,
       role: data.role,
       email: data.email,
       passwordHash,
@@ -152,16 +178,93 @@ export async function createCenter(input: {
 
   return center;
 }
-export async function getInstitutions() {
-  const institutions = await repo.readInstitutions();
-  return institutions;
-}
-export async function getCenters() {
-  const centers = await repo.getCenters();
-  return centers;
+export async function listInstitutions(limit: number) {
+  return repo.listInstitutions(limit);
 }
 
-export async function getUsers() {
-  const usersList = await repo.getUsers();
-  return usersList;
+export async function listCenters(input: {
+  actor: User;
+  limit: number;
+}) {
+  return repo.listCenters({
+    limit: input.limit,
+    institutionId:
+      input.actor.role === "facility_admin"
+        ? input.actor.institutionId
+        : undefined,
+  });
+}
+
+export async function listUsers(input: {
+  actor: User;
+  limit: number;
+}) {
+  return repo.listUsers({
+    limit: input.limit,
+    institutionId:
+      input.actor.role === "facility_admin"
+        ? input.actor.institutionId
+        : undefined,
+  });
+}
+
+export async function listCenterLicenses(input: {
+  actor: User;
+  centerId: string;
+}) {
+  return repo.listCenterLicenses({
+    centerId: input.centerId,
+    institutionId:
+      input.actor.role === "facility_admin"
+        ? input.actor.institutionId
+        : undefined,
+  });
+}
+
+export async function createCenterLicense(input: {
+  centerId: string;
+  data: CreateCenterLicenseInput;
+  actor: User;
+  requestId: string;
+}) {
+  try {
+    return await repo.createCenterLicense({
+      centerId: input.centerId,
+      ...input.data,
+      actor: input.actor,
+      requestId: input.requestId,
+    });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "23505"
+    ) {
+      throw new IdentityConflictError("DUPLICATE_LICENSE");
+    }
+    throw error;
+  }
+}
+
+export async function updateUserStatus(input: {
+  userId: string;
+  data: UpdateUserInput;
+  actor: User;
+  requestId: string;
+}) {
+  if (input.userId === input.actor.id) {
+    throw new IdentityConflictError("CANNOT_CHANGE_OWN_STATUS");
+  }
+
+  return repo.updateUserStatus({
+    userId: input.userId,
+    status: input.data.status,
+    institutionId:
+      input.actor.role === "facility_admin"
+        ? input.actor.institutionId
+        : undefined,
+    actor: input.actor,
+    requestId: input.requestId,
+  });
 }

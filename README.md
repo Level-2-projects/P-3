@@ -143,6 +143,8 @@ Releases: a merge to `main` deploys staging. A version tag deploys the demo host
 | Document | What it is |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | The Software Architecture Document (SAD v1.1): drivers, containers, data model, lifecycles and invariants, workflows, API, security, UX, quality, operations, decisions (ADRs), risks |
+| [`docs/codebase-guide.md`](docs/codebase-guide.md) | Developer guide to repository structure, implementation layers, syntax, core API modules, database schema, and system flows |
+| [`docs/postman-tests.md`](docs/postman-tests.md) | Postman setup and request examples for the API endpoints |
 | `docs/requirements.md` | The Must stories, the Must NFRs and the MVP scope |
 | `docs/standards-register.md` | Sources for the medical values and their verification status |
 | `docs/adr/` | Architecture decision records |
