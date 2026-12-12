@@ -142,6 +142,9 @@ export async function createInstitutionAuditEvent(input: {
     requestId: input.requestId,
   });
 }
+export async function readInstitutions() {
+  return await db.select().from(institutions);
+}
 //-------------------------------------------------
 //users
 export async function createUser(data: {
@@ -172,7 +175,6 @@ export async function createUser(data: {
 
   return user;
 }
-
 export async function findInstitutionById(institutionId: string) {
   const [institution] = await db
     .select({ id: institutions.id })
@@ -247,7 +249,6 @@ export async function createCenter(data: {
 
   return center;
 }
-
 export async function listInstitutions(limit: number) {
   const rows = await db
     .select({
@@ -529,4 +530,3 @@ export async function updateUserStatus(input: {
     return user;
   });
 }
-

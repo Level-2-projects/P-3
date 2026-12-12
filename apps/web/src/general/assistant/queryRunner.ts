@@ -1,6 +1,6 @@
 import { inventoryApi, isApiError, publicApi, requestsApi, type AssistantQuery } from '../../lib/api';
 import { formatDateTime } from '../utils/formatters';
-import arMessages from '../../../messages/ar.json';
+import arMessages from '../../../messages/ar/assistant.json';
 
 /**
  * The bot never fetches data. It returns { tool, params } and the browser runs the

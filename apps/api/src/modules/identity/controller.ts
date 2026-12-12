@@ -297,7 +297,6 @@ export async function createUserController(
     throw error;
   }
 }
-
   export async function createCenterLicenseController(
     request: Request,
     response: Response,
@@ -455,4 +454,3 @@ export async function createUserController(
 
     response.status(200).json(licenses);
 }
-

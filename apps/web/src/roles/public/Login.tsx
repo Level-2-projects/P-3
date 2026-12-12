@@ -3,7 +3,7 @@ import {Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '../../lib/api';
 import type { UserRole } from '../../features/auth';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/login.json';
 import { useAuth } from '../../general/hooks/useAuth';
 import { ROLE_DEFAULT_PATH } from '../../general/hooks/useRole';
 import type { LoginInput } from '../../lib/api/';
@@ -65,7 +65,7 @@ export const Login: React.FC = () => {
             <div className="flex flex-col items-center text-center mb-7">
               <div className="flex items-center gap-2.5 mb-1.5">
                 <div className="w-9 h-9 rounded-lg  flex items-center justify-center text-white shadow-sm">
-                    <img src="./public/blood.svg" alt="BloodNet" className="w-5 h-5 object-contain" />  
+                    <img src="/blood.svg" alt="BloodNet" className="w-5 h-5 object-contain" />  
                 </div>
                 <span className="text-2xl font-bold tracking-tight text-[#0F172A]">
                   {enMessages.Login.common.brandName}

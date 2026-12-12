@@ -15,7 +15,6 @@ import {
   type SessionUser,
   type UserRole,
 } from '../lib/api';
-import { findMockuserByLogin } from './mockuser';
 
 export type { UserRole, SessionUser, LoginInput };
 
@@ -103,7 +102,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (input: LoginInput, signal?: AbortSignal): Promise<SessionUser> => {
     if (USE_MOCK_AUTH) {
+      const { findMockuserByLogin } = await import('./mockuser');
       const mockuser = findMockuserByLogin(input);
+
       if (!mockuser) {
         throw new ApiError({
           message: 'Invalid mock credentials',

@@ -19,15 +19,15 @@ export const assistantApi = {
     let redacted = false;
 
     if (input.message !== undefined) {
-      const trimmed = input.message.trim().slice(0, MAX_MESSAGE);
+      const trimmed = input.message.trim();
       if (!trimmed) {
         throw new ApiError({ message: 'Empty message', status: 400, code: 'CLIENT_VALIDATION' });
       }
       if (input.allowDigits) {
-        text = trimmed;
+        text = trimmed.slice(0, MAX_MESSAGE);
       } else {
         const r = redactIdentifiers(trimmed);
-        text = r.text;
+        text = r.text.slice(0, MAX_MESSAGE);
         redacted = r.redacted;
       }
     }

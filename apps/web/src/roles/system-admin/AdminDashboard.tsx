@@ -8,10 +8,10 @@ import { formatDateTime } from '../../general/utils/formatters';
 import { auditApi, type AuditEvent, type PaginatedResponse } from '../../lib/api';
 import { AdminLayout } from './AdminLayout';
 import { useInstitutions, useKb, usePolicyDrafts, useUsers } from './hooks';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/admin.json';
 
-const m = enMessages.Pages.Admin.dashboard;
-const a = enMessages.Pages.Admin.audit;
+const m = enMessages.Admin.dashboard;
+const a = enMessages.Admin.audit;
 const TONE: Record<AuditEvent['outcome'], Tone> = { success: 'success', denied: 'danger', failure: 'warning' };
 
 const QUICK = [

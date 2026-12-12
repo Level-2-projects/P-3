@@ -2,9 +2,9 @@ import React from 'react';
 import { PageHeading } from '../../general/components/states';
 import { UsersManager } from '../../general/components/UsersManager';
 import { AdminLayout } from './AdminLayout';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/admin.json';
 
-const m = enMessages.Pages.Admin.users;
+const m = enMessages.Admin.users;
 
 export const SystemUsers: React.FC = () => (
   <AdminLayout>

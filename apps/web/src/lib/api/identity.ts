@@ -64,3 +64,5 @@ export const identityApi = {
   updateUserStatus: <T = unknown>(userId: string, body: { status: string }, signal?: AbortSignal) =>
     patch<T>(`/users/${seg(userId, 'userId')}/status`, body, signal),
 };
+
+

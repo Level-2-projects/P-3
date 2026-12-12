@@ -1,8 +1,8 @@
 import React from 'react';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/doctor.json';
 import type { RequestPriority, RequestStatus } from '../../lib/api';
 
-const common = enMessages.Pages.Doctor.common;
+const common = enMessages.Doctor.common;
 
 const STATUS_LABELS: Record<RequestStatus, string> = {
   Open: 'Open',

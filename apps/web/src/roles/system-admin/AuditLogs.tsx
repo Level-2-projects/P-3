@@ -8,10 +8,10 @@ import { errorMessage } from '../../lib/apiErrors';
 import { formatDateTime } from '../../general/utils/formatters';
 import { auditApi, type AuditEvent, type PaginatedResponse, type UserRole } from '../../lib/api';
 import { AdminLayout } from './AdminLayout';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/admin.json';
 
-const m = enMessages.Pages.Admin.audit;
-const cm = enMessages.Pages.Admin.common;
+const m = enMessages.Admin.audit;
+const cm = enMessages.Admin.common;
 const ENTITY_TYPES = ['unit', 'donor', 'visit', 'donation', 'request', 'offer', 'user', 'policy', 'kb_article', 'institution', 'center'];
 const TONE: Record<AuditEvent['outcome'], Tone> = { success: 'success', denied: 'danger', failure: 'warning' };
 const ICON: Record<AuditEvent['outcome'], string> = { success: 'check_circle', denied: 'block', failure: 'error' };
@@ -44,7 +44,10 @@ export const AuditLogs: React.FC = () => {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 
-  const all = q.data?.pages.flatMap((p) => p.items) ?? [];
+  const all = (q.data?.pages ?? [])
+    .flatMap((p) => (Array.isArray(p?.items) ? p.items : []))
+    .filter((r): r is AuditEvent => Boolean(r));
+
   const rows = deniedOnly ? all.filter((r) => r.outcome === 'denied') : all;
   const set = (k: keyof Filters) => (ev: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setDraft((d) => ({ ...d, [k]: ev.target.value }));
   const roleLabel = (r?: string | null) => (r && r in ROLE_META ? ROLE_META[r as UserRole].label : r ?? '—');

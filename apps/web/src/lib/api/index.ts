@@ -27,3 +27,5 @@ import { contentApi, publicApi } from './content';
 export const getCenters = publicApi.getCenters;
 export const getPublishedArticles = contentApi.getPublishedKb;
 export { adminApi } from './admin';
+export { bankApi } from './bank';
+export { labApi } from './lab';

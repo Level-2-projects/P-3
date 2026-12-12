@@ -12,10 +12,10 @@ import { formatDateTime } from '../../general/utils/formatters';
 import { policyApi, type PolicyDraft, type PolicyParameter } from '../../lib/api';
 import { AdminLayout } from './AdminLayout';
 import { useActivePolicy, usePolicyDrafts } from './hooks';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/admin.json';
 
-const m = enMessages.Pages.Admin.policies;
-const cm = enMessages.Pages.Admin.common;
+const m = enMessages.Admin.policies;
+const cm = enMessages.Admin.common;
 const e = m.errors;
 
 const VERIF: Record<string, Tone> = { unverified: 'warning', source_found: 'info', approved: 'success' };

@@ -1,0 +1,42 @@
+{
+    "brandName": "BloodNet",
+    "chatbot": {
+        "buttonTitle": "AI agent",
+        "alt": "chat boot icon"
+    },
+    "generalHeader": {
+        "ministryTitle": "Ministry of Health and Population-Egypt",
+        "ministryCrestAlt": "ministry of health and population emblem icon",
+        "systemLogoAlt": "BloodNet icon logo",
+        "navCenters": "main centers",
+        "navArticles": "articles",
+        "devStaffLink": "for development purposes only",
+        "devrequestLink": "requests for development purposes only"
+    },
+    "generalFooter": {
+        "copyright": "جميع الحقوق محفوظة © 2026  (BloodNet) - وزارة الصحة والسكان - جمهورية مصر العربية",
+        "Copyright label": "حقوق النشر",
+        "Phones label": "contact with us",
+        "Phones": [
+            {
+                "label": "Hotline",
+                "number": " 105 "
+            },
+            {
+                "label": "Emergency number",
+                "number": " 123 "
+            }
+        ],
+        "Links label": "useful links",
+        "links": [
+            {
+                "label": "ministry of health and population",
+                "url": "https://www.mohp.gov.eg"
+            },
+            {
+                "label": "Privacy Policy",
+                "url": "/privacy-policy"
+            }
+        ]
+    }
+}

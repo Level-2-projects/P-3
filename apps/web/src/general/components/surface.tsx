@@ -230,6 +230,13 @@ export function DataTable<T>({
   if (!loading && rows.length === 0) {
     return <div className="p-space-lg"><EmptyState icon={emptyIcon} title={emptyTitle} body={emptyBody} /></div>;
   }
+
+
+  const safeRows = Array.isArray(rows) ? rows.filter((r): r is T => r != null) : [];
+
+if (!loading && safeRows.length === 0) {
+  return <div className="p-space-lg"><EmptyState icon={emptyIcon} title={emptyTitle} body={emptyBody} /></div>;
+}
   return (
     <div className="overflow-x-auto" aria-busy={loading || undefined}>
       <table className="w-full text-start">
@@ -266,4 +273,4 @@ export function DataTable<T>({
       </table>
     </div>
   );
-}
+} 

@@ -2,9 +2,9 @@ import React from 'react';
 import { useAuth } from '../../general/hooks/useAuth';
 import { PageContainer, PageHeading } from '../../general/components/states';
 import { UsersManager } from '../../general/components/UsersManager';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/admin.json';
 
-const m = enMessages.Pages.Admin.facility;
+const m = enMessages.Admin.facility;
 
 export const FacilityUsers: React.FC = () => {
   const { user } = useAuth();
