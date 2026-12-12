@@ -115,10 +115,10 @@ class RequestFlow :
             err = self._set("component",val)
         elif key == "group":
             err = self._set("blood_group",val)
-        elif key == "qty":
+        elif key == "qtyrequested":
             err = self._set("quantity", val)
-        elif key == "qty_page":
-            self.s.qty_page = max(1, int(val)) if val.isdigit() else 1
+        elif key == "qtyrequested_page":
+            self.s.qtyrequested_page = max(1, int(val)) if val.isdigit() else 1
             self.s.step = "quantity"
             return self.render()
         elif key == "priority":
@@ -234,17 +234,17 @@ class RequestFlow :
     def _view_quantity(self):
         size = self.settings.quantity_page_size
         cap = self.settings.quantity_max or self.settings.quantity_ui_cap
-        first = self.settings.quantity_min + (self.s.qty_page - 1) * size
+        first = self.settings.quantity_min + (self.s.qtyrequested_page - 1) * size
         last = min(first + size -1 , cap)
         current = self.s.slots.get("quantity")
         choices = []
         for n in range(first, last+1):
             mark = "✔ " if n == current else ""
-            choices.append(Choice(f"{mark}{n}", f"req:qty={n}"))
-        if self.s.qty_page > 1:
-            choices.append(Choice(B["less"], f"req:qty_page={self.s.qty_page - 1}"))
+            choices.append(Choice(f"{mark}{n}", f"req:qtyrequested={n}"))
+        if self.s.qtyrequested_page > 1:
+            choices.append(Choice(B["less"], f"req:qtyrequested_page={self.s.qtyrequested_page - 1}"))
         if last < cap:
-            choices.append(Choice(B["more"], f"req:qty_page={self.s.qty_page + 1}"))
+            choices.append(Choice(B["more"], f"req:qtyrequested_page={self.s.qtyrequested_page + 1}"))
         text = self._progress("quantity") + Q["quantity"]
         return text, choices, False, []
    

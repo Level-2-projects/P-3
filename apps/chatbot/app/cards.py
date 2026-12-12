@@ -24,7 +24,7 @@ def open_draft(role:str,slots:dict)-> dict:
         "component_type": slots["component"],
         "abo": slots["blood_group"][:-1],
         "rh": slots["blood_group"][-1],
-        "qty_requested": slots["quantity"],
+        "qtyrequested_requested": slots["quantity"],
         "priority": slots["priority"],
         "source": "assistant",
     }

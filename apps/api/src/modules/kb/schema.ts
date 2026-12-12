@@ -30,8 +30,13 @@ export const kbReviewSchema = z
   .object({
     decision: z.enum(["approve", "reject"]),
     notes: z.string().trim().min(1).max(2000).optional(),
+    note: z.string().trim().min(1).max(2000).optional(),
   })
   .strict()
+  .transform((input) => ({
+    decision: input.decision,
+    notes: input.notes ?? input.note,
+  }))
   .superRefine((input, context) => {
     if (input.decision === "reject" && !input.notes) {
       context.addIssue({

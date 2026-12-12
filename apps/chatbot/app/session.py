@@ -13,7 +13,7 @@ class Session:
     slots: dict = field(default_factory=dict)
     editing: bool = False  
     details_seen: bool = False 
-    qty_page: int = 1
+    qtyrequested_page: int = 1
     awaiting: str | None = None 
     
     def reset_flow(self):
@@ -22,7 +22,7 @@ class Session:
         self.slots = {}
         self.editing = False
         self.details_seen = False
-        self.qty_page = 1
+        self.qtyrequested_page = 1
         self.awaiting = None
 
 class SessionStore:

@@ -4,7 +4,7 @@ import type { BloodGroup, RequestPriority } from '../../lib/api';
 export interface AssistantPrefill {
   component: string;
   group: BloodGroup;
-  qty: number;
+  qtyrequested: number;
   priority: RequestPriority;
 }
 
@@ -15,13 +15,13 @@ export function readAssistantPrefill(state: unknown): AssistantPrefill | null {
 
   const component = String(raw.component_type ?? '');
   const group = `${String(raw.abo ?? '')}${String(raw.rh ?? '')}`;
-  const qty = Number(raw.qty_requested);
+  const qtyrequested = Number(raw.qtyrequested_requested);
   const priority = String(raw.priority ?? '');
 
   if (!isComponent(component) || !isBloodGroup(group) || !isPriority(priority)) return null;
-  if (!Number.isFinite(qty)) return null;
+  if (!Number.isFinite(qtyrequested)) return null;
 
-  return { component, group, qty: Math.min(Math.max(Math.trunc(qty), 1), 20), priority };
+  return { component, group, qtyrequested: Math.min(Math.max(Math.trunc(qtyrequested), 1), 20), priority };
 }
 
 export { BLOOD_GROUPS };

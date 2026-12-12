@@ -412,10 +412,10 @@ POST /requests
     "fullName": "Postman Patient",
     "address": "Synthetic test address"
   },
-  "componentType": "RBC",
+  "component": "RBC",
   "abo": "O",
   "rh": "positive",
-  "qtyRequested": 1,
+  "qtyrequestedRequested": 1,
   "priority": "routine",
   "patientHbGdl": 8.5,
   "indication": "Synthetic Postman test"
@@ -430,7 +430,7 @@ POST /requests/{{requestId}}/offers
 { "decision": "accept" }
 ```
 Add header `Idempotency-Key: postman-offer-{{requestId}}` (use a unique value for each distinct attempt).
-Or offer part of the quantity with `{"decision":"partial","qtyOffered":1}`; decline with `{"decision":"decline","reason":"No compatible stock"}`. Save the offer ID. The doctor approves with `POST /offers/{{offerId}}/approve` (no body); approval needs the verified active policy parameter described above. `GET /offers?limit=100` is the bank-side offer list.
+Or offer part of the quantity with `{"decision":"partial","qtyrequestedOffered":1}`; decline with `{"decision":"decline","reason":"No compatible stock"}`. Save the offer ID. The doctor approves with `POST /offers/{{offerId}}/approve` (no body); approval needs the verified active policy parameter described above. `GET /offers?limit=100` is the bank-side offer list.
 
 As the bank manager, verify paper authorization and receive a patient sample:
 

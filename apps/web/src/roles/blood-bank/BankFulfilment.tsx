@@ -68,7 +68,7 @@ const OfferDetail: React.FC<{ offer: BankOffer }> = ({ offer: o }) => {
             <GroupBadge group={o.bloodGroup} size="lg" />
             <div>
               <h2 className="font-title-lg text-title-lg text-on-surface">
-                {componentLabel(o.component)} · <span className="font-mono">{o.qtyOffered}</span> {m.common.units}
+                {componentLabel(o.component)} · <span className="font-mono">{o.qtyrequestedOffered}</span> {m.common.units}
               </h2>
               <p className="font-body-sm text-body-sm text-secondary">
                 {o.requestReference && <span className="font-mono">{o.requestReference} · </span>}{o.institutionName}

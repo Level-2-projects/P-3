@@ -300,12 +300,12 @@ classDiagram
     +component_type
     +abo
     +rh
-    +qty_requested
+    +qtyrequested_requested
     +priority
     +required_by
     +RequestStatus status
-    +qty_approved
-    +qty_received
+    +qtyrequested_approved
+    +qtyrequested_received
     +PaperAuthorization paper_authorization
     +parent_request_id
   }
@@ -321,7 +321,7 @@ classDiagram
     +request_id
     +center_id
     +OfferStatus status
-    +qty_offered
+    +qtyrequested_offered
     +distance_km
     +eta_minutes
     +eta_is_estimate

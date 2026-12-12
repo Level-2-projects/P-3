@@ -554,9 +554,9 @@ Build order follows the migrations. **Bold** columns are required. `enc` means e
 | Table | Key columns | Rules |
 |---|---|---|
 | `patients` | **id, institution_id**, patient_ref, `full_name_enc`, `national_id_enc`, `national_id_idx`, `address_enc` | `patient_ref` is the only identifier shared across centers |
-| `blood_requests` | **id, institution_id, requested_by, patient_id, component_type, abo, rh, qty_requested, priority, required_by, status**, qty_approved, qty_received, patient_hb_g_dl, indication, paper_authorization (`pending`/`verified`), cancelled_at, parent_request_id (1.1) | One item per request. (1.1) `parent_request_id` is nullable. It is set only when a request asks for the missing quantity of an earlier request of the same institution. It ships with that story |
+| `blood_requests` | **id, institution_id, requested_by, patient_id, component_type, abo, rh, qtyrequested_requested, priority, required_by, status**, qtyrequested_approved, qtyrequested_received, patient_hb_g_dl, indication, paper_authorization (`pending`/`verified`), cancelled_at, parent_request_id (1.1) | One item per request. (1.1) `parent_request_id` is nullable. It is set only when a request asks for the missing quantity of an earlier request of the same institution. It ships with that story |
 | `request_targets` | **request_id, center_id, round_no, notified_at**, responded_at | Unique `(request_id, center_id)` |
-| `offers` | **id, request_id, center_id, status, qty_offered**, distance_km, eta_minutes, eta_is_estimate, hold_until, fulfillment_deadline, responded_by | Hold timer applies to `offered` only |
+| `offers` | **id, request_id, center_id, status, qtyrequested_offered**, distance_km, eta_minutes, eta_is_estimate, hold_until, fulfillment_deadline, responded_by | Hold timer applies to `offered` only |
 
 **Migration 0008: fulfilment**
 
@@ -731,18 +731,18 @@ Request status is derived from its offers:
 
 | Status | Meaning |
 |---|---|
-| `Open` | Routing or waiting for offers. `qty_approved < qty_requested` |
-| `Covered` | `qty_approved = qty_requested`, fulfilment not finished |
+| `Open` | Routing or waiting for offers. `qtyrequested_approved < qtyrequested_requested` |
+| `Covered` | `qtyrequested_approved = qtyrequested_requested`, fulfilment not finished |
 | `InFulfilment` | At least one approved offer is past sample acceptance |
-| `Completed` | `qty_received = qty_requested` |
-| `PartiallyCompleted` | Closed with `qty_received < qty_requested` by physician decision |
+| `Completed` | `qtyrequested_received = qtyrequested_requested` |
+| `PartiallyCompleted` | Closed with `qtyrequested_received < qtyrequested_requested` by physician decision |
 | `Unfulfilled` | Routing exhausted with nothing approved |
 | `CancelRequested` | Cancel asked after something was dispatched. Closed only when every unit is settled |
 | `Cancelled` | Cancelled with nothing dispatched, or all dispatched units settled |
 
 **Rules**
 1. One item per request. Several approved offers may cover it. The MVP UI approves one offer at a time. The backend supports more.
-2. Approving an offer that covers less than `qty_requested` records `qty_approved` and **keeps routing the remainder**. Other `offered` offers stay held until the remainder is covered, their timer ends, or the request is closed.
+2. Approving an offer that covers less than `qtyrequested_requested` records `qtyrequested_approved` and **keeps routing the remainder**. Other `offered` offers stay held until the remainder is covered, their timer ends, or the request is closed.
 3. The **hold timer** (`hold_until`) applies to offers in `offered` only. An `approved` offer is never released by it. It has a `fulfillment_deadline`. Near the deadline the system **escalates** (notifications). After it passes, the offer enters `failed`, the units are checked individually before release, and the remainder goes back to routing.
 4. (1.1) **Cancel before issue:** reserved units return to `Released` (row 10). **Cancel after issue and before dispatch:** the issued units go to `Returned` (row 13) and are evaluated. **Cancel after dispatch:** request becomes `CancelRequested`. Each dispatched unit is settled as `Received` or `Returned`. A unit that was issued never returns to available stock automatically. A returned unit goes to evaluation (rows 16 and 17).
 5. Crossmatch failure: the unit returns to `Released`, the system tries another unit from the same offer, and the missing quantity goes back to routing.
@@ -836,7 +836,7 @@ sequenceDiagram
   participant WK as Worker
   participant BM as Blood bank manager
   participant DB as PostgreSQL
-  TD->>API: create request (patient, blood, qty, priority)
+  TD->>API: create request (patient, blood, qtyrequested, priority)
   API->>DB: INSERT request, patient if new
   API-->>TD: request form ready to print
   WK->>DB: round 1 targets (nearest matching centers)
@@ -993,7 +993,7 @@ Paper is part of the real workflow, so printed documents are first-class.
 | requests | `GET /requests/:id/form` | treating_doctor | Print view |
 | requests | `POST /requests/:id/cancel` | treating_doctor | |
 | requests | `GET /inbox/requests` | BM | Requests routed to this center |
-| requests | `POST /requests/:id/offers` | BM | `Idempotency-Key` required. Body: `decision: accept` (remaining quantity), `partial` (`qtyOffered`), or `decline` (optional reason). Accept/partial reserves exact-group, exact-component units FEFO for 60 minutes in one transaction |
+| requests | `POST /requests/:id/offers` | BM | `Idempotency-Key` required. Body: `decision: accept` (remaining quantity), `partial` (`qtyrequestedOffered`), or `decline` (optional reason). Accept/partial reserves exact-group, exact-component units FEFO for 60 minutes in one transaction |
 | requests | `POST /offers/:id/approve` | treating_doctor | |
 | requests | `POST /offers/:id/paper-verification` | BM | Signed and stamped form received |
 | requests | `POST /offers/:id/patient-sample` | BM | EDTA, label verification |

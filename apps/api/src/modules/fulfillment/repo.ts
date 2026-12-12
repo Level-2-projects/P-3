@@ -99,30 +99,186 @@ export async function listOffers(
     .select({
       offerId: offers.id,
       offerStatus: offers.status,
-      qtyOffered: offers.qtyOffered,
+      qtyrequestedOffered: offers.qtyrequestedOffered,
       holdUntil: offers.holdUntil,
       fulfillmentDeadline: offers.fulfillmentDeadline,
       requestId: bloodRequests.id,
-      componentType: bloodRequests.componentType,
+      requestPaperAuthorization: bloodRequests.paperAuthorization,
+      institutionName: institutions.name,
+      component: bloodRequests.component,
       abo: bloodRequests.abo,
       rh: bloodRequests.rh,
-      qtyRequested: bloodRequests.qtyRequested,
-      qtyApproved: bloodRequests.qtyApproved,
+      qtyrequestedRequested: bloodRequests.qtyrequestedRequested,
+      qtyrequestedApproved: bloodRequests.qtyrequestedApproved,
       priority: bloodRequests.priority,
       requiredBy: bloodRequests.requiredBy,
-      centerName: bloodCenters.name,
     })
     .from(offers)
     .innerJoin(bloodRequests, eq(bloodRequests.id, offers.requestId))
-    .innerJoin(bloodCenters, eq(bloodCenters.id, offers.centerId))
+    .innerJoin(institutions, eq(institutions.id, bloodRequests.institutionId))
     .where(and(...conditions))
     .orderBy(desc(offers.id))
     .limit(query.limit + 1);
   const hasMore = rows.length > query.limit;
-  const items = hasMore ? rows.slice(0, query.limit) : rows;
+  const page = hasMore ? rows.slice(0, query.limit) : rows;
+
+  if (page.length === 0) {
+    return {
+      items: [],
+      nextCursor: null,
+    };
+  }
+
+  const offerIds = page.map((row) => row.offerId);
+  const requestIds = page.map((row) => row.requestId);
+
+  const reservations = await db
+    .select({
+      offerId: reservationItems.offerId,
+      itemId: reservationItems.id,
+      unitId: bloodUnits.id,
+      unitNumber: bloodUnits.unitNumber,
+      abo: bloodUnits.abo,
+      rh: bloodUnits.rh,
+      expiryAt: bloodUnits.expiryAt,
+      status: bloodUnits.status,
+    })
+    .from(reservationItems)
+    .innerJoin(bloodUnits, eq(bloodUnits.id, reservationItems.unitId))
+    .where(and(inArray(reservationItems.offerId, offerIds), eq(reservationItems.active, true)));
+
+  const samples = await db
+    .select({
+      id: patientSamples.id,
+      offerId: patientSamples.offerId,
+      status: patientSamples.status,
+      typedAbo: patientSamples.typedAbo,
+      typedRh: patientSamples.typedRh,
+      typedBy: patientSamples.typedBy,
+      reviewedBy: patientSamples.reviewedBy,
+    })
+    .from(patientSamples)
+    .where(inArray(patientSamples.offerId, offerIds))
+    .orderBy(desc(patientSamples.receivedAt));
+
+  const latestSampleByOffer = new Map<string, (typeof samples)[number]>();
+  for (const sample of samples) {
+    if (!latestSampleByOffer.has(sample.offerId)) {
+      latestSampleByOffer.set(sample.offerId, sample);
+    }
+  }
+
+  const requestRefs = await db
+    .select({ requestId: bloodRequests.id })
+    .from(bloodRequests)
+    .where(inArray(bloodRequests.id, requestIds));
+  const requestRefById = new Map(requestRefs.map((row) => [row.requestId, row.requestId]));
+
+  const reservationIds = reservations.map((row) => row.itemId);
+  const crossmatches = reservationIds.length === 0
+    ? []
+    : await db
+        .select({
+          id: crossmatchRecords.id,
+          reservationItemId: crossmatchRecords.reservationItemId,
+          result: crossmatchRecords.result,
+          reviewDecision: crossmatchRecords.reviewDecision,
+          reviewedAt: crossmatchRecords.reviewedAt,
+        })
+        .from(crossmatchRecords)
+        .where(inArray(crossmatchRecords.reservationItemId, reservationIds))
+        .orderBy(desc(crossmatchRecords.performedAt));
+
+  const crossmatchByReservation = new Map<string, (typeof crossmatches)[number]>();
+  for (const row of crossmatches) {
+    if (!crossmatchByReservation.has(row.reservationItemId)) {
+      crossmatchByReservation.set(row.reservationItemId, row);
+    }
+  }
+
+  const unitsByOffer = new Map<string, Array<{
+    id: string;
+    unitNumber: string;
+    bloodGroup: string;
+    expiryAt: string;
+    reservationId: string;
+    crossmatch: {
+      id: string;
+      result: "compatible" | "incompatible";
+      reviewed: boolean;
+    } | null;
+    transferStatus: "dispatched" | "received" | "returned" | undefined;
+  }>>();
+
+  for (const reservation of reservations) {
+    const bloodGroup = `${reservation.abo ?? ""}${reservation.rh === "positive" ? "+" : reservation.rh === "negative" ? "-" : ""}`;
+    const xm = crossmatchByReservation.get(reservation.itemId);
+    const mapped = {
+      id: reservation.unitId,
+      unitNumber: reservation.unitNumber,
+      bloodGroup,
+      expiryAt: reservation.expiryAt.toISOString(),
+      reservationId: reservation.itemId,
+      crossmatch: xm
+        ? {
+            id: xm.id,
+            result: (xm.result === "incompatible" ? "incompatible" : "compatible") as "compatible" | "incompatible",
+            reviewed: xm.reviewDecision === "confirmed" && Boolean(xm.reviewedAt),
+          }
+        : null,
+      transferStatus:
+        reservation.status === "in_transit"
+          ? "dispatched"
+          : reservation.status === "received"
+            ? "received"
+            : reservation.status === "returned"
+              ? "returned"
+              : undefined,
+    };
+    const list = unitsByOffer.get(reservation.offerId) ?? [];
+    list.push(mapped);
+    unitsByOffer.set(reservation.offerId, list);
+  }
+
+  const items = page.map((row) => {
+    const sample = latestSampleByOffer.get(row.offerId);
+    const sampleStatus = sample?.status === "typing_pending_review"
+      ? "typed"
+      : sample?.status === "typed"
+        ? "reviewed"
+        : sample?.status;
+    return {
+      id: row.offerId,
+      requestId: row.requestId,
+      requestReference: requestRefById.get(row.requestId),
+      institutionName: row.institutionName,
+      bloodGroup: `${row.abo ?? ""}${row.rh === "positive" ? "+" : row.rh === "negative" ? "-" : ""}`,
+      component: row.component,
+      qtyrequestedRequested: row.qtyrequestedRequested,
+      qtyrequestedOffered: row.qtyrequestedOffered,
+      priority: row.priority,
+      status: row.offerStatus,
+      holdUntil: row.holdUntil ? row.holdUntil.toISOString() : null,
+      fulfillmentDeadline: row.fulfillmentDeadline ? row.fulfillmentDeadline.toISOString() : null,
+      paperAuthorization: row.requestPaperAuthorization,
+      sample: sample
+        ? {
+            id: sample.id,
+            status: sampleStatus,
+            typedAbo: sample.typedAbo,
+            typedRh: sample.typedRh,
+            typingId: sample.id,
+            typedById: sample.typedBy ?? undefined,
+          }
+        : null,
+      units: unitsByOffer.get(row.offerId) ?? [],
+      handoverRecorded: row.offerStatus === "dispatched" || row.offerStatus === "received",
+    };
+  });
+
   return {
     items,
-    nextCursor: hasMore ? items[items.length - 1]?.offerId ?? null : null,
+    nextCursor: hasMore ? page[page.length - 1]?.offerId ?? null : null,
   };
 }
 
@@ -155,7 +311,7 @@ export async function approveOffer(input: {
     if (
       offer.status !== "offered" ||
       request.status !== "Open" ||
-      offer.qtyOffered > request.qtyRequested - (request.qtyApproved ?? 0) ||
+      offer.qtyrequestedOffered > request.qtyrequestedRequested - (request.qtyrequestedApproved ?? 0) ||
       !offer.holdUntil ||
       offer.holdUntil <= new Date()
     ) {
@@ -204,12 +360,12 @@ export async function approveOffer(input: {
       .returning();
     if (!updatedOffer) throw new Error("Failed to approve offer");
 
-    const qtyApproved = (request.qtyApproved ?? 0) + offer.qtyOffered;
-    const isCovered = qtyApproved >= request.qtyRequested;
+    const qtyrequestedApproved = (request.qtyrequestedApproved ?? 0) + offer.qtyrequestedOffered;
+    const isCovered = qtyrequestedApproved >= request.qtyrequestedRequested;
     await tx
       .update(bloodRequests)
       .set({
-        qtyApproved: Math.min(qtyApproved, request.qtyRequested),
+        qtyrequestedApproved: Math.min(qtyrequestedApproved, request.qtyrequestedRequested),
         status: isCovered ? "Covered" : "Open",
       })
       .where(eq(bloodRequests.id, request.id));
@@ -536,11 +692,14 @@ export async function recordCrossmatch(input: {
       .from(patientSamples)
       .where(
         and(
-          eq(patientSamples.id, input.data.patientSampleId),
+          input.data.patientSampleId
+            ? eq(patientSamples.id, input.data.patientSampleId)
+            : undefined,
           eq(patientSamples.offerId, reservation.offer.id),
           eq(patientSamples.status, "typed"),
         ),
       )
+      .orderBy(desc(patientSamples.typingReviewedAt))
       .limit(1);
     if (!sample || !sample.typedAbo || !sample.typedRh) {
       throw new FulfillmentError("SAMPLE_STATE_CONFLICT");
@@ -626,8 +785,8 @@ export async function reviewCrossmatch(input: {
       input.data.decision === "confirmed" &&
       row.record.result === "incompatible"
     ) {
-      const { componentType, abo, rh } = row.unit;
-      if (!componentType || !abo || !rh) {
+      const { component, abo, rh } = row.unit;
+      if (!component || !abo || !rh) {
         throw new FulfillmentError("CROSSMATCH_STATE_CONFLICT");
       }
       await tx.execute(sql`
@@ -653,7 +812,7 @@ export async function reviewCrossmatch(input: {
         .where(
           and(
             eq(bloodUnits.centerId, row.unit.centerId),
-            eq(bloodUnits.componentType, componentType),
+            eq(bloodUnits.component, component),
             eq(bloodUnits.abo, abo),
             eq(bloodUnits.rh, rh),
             eq(bloodUnits.status, "released"),
@@ -710,10 +869,10 @@ export async function reviewCrossmatch(input: {
         const [request] = await tx.select().from(bloodRequests)
           .where(eq(bloodRequests.id, row.offer.requestId)).for("update").limit(1);
         if (request) {
-          const qtyApproved = Math.max(0, (request.qtyApproved ?? 0) - row.offer.qtyOffered);
+          const qtyrequestedApproved = Math.max(0, (request.qtyrequestedApproved ?? 0) - row.offer.qtyrequestedOffered);
           await tx.update(bloodRequests).set({
-            qtyApproved,
-            status: qtyApproved >= request.qtyRequested ? "Covered" : "Open",
+            qtyrequestedApproved,
+            status: qtyrequestedApproved >= request.qtyrequestedRequested ? "Covered" : "Open",
           }).where(eq(bloodRequests.id, request.id));
         }
       }
@@ -735,11 +894,15 @@ export async function listCrossmatches(actor: User) {
     .select({
       reservationItem: reservationItems,
       offer: offers,
+      request: bloodRequests,
+      institutionName: institutions.name,
       unit: bloodUnits,
       sample: patientSamples,
     })
     .from(reservationItems)
     .innerJoin(offers, eq(offers.id, reservationItems.offerId))
+    .innerJoin(bloodRequests, eq(bloodRequests.id, offers.requestId))
+    .innerJoin(institutions, eq(institutions.id, bloodRequests.institutionId))
     .innerJoin(bloodUnits, eq(bloodUnits.id, reservationItems.unitId))
     .innerJoin(
       patientSamples,
@@ -777,10 +940,29 @@ export async function listCrossmatches(actor: User) {
     recordsByReservation.set(record.reservationItemId, list);
   }
 
-  return reservations.map((reservation) => ({
-    ...reservation,
-    crossmatches: recordsByReservation.get(reservation.reservationItem.id) ?? [],
-  }));
+  return reservations.map((reservation) => {
+    const latest = (recordsByReservation.get(reservation.reservationItem.id) ?? [])[0];
+    const patientGroup = `${reservation.sample.typedAbo ?? ""}${reservation.sample.typedRh === "positive" ? "+" : reservation.sample.typedRh === "negative" ? "-" : ""}`;
+    const unitGroup = `${reservation.unit.abo ?? ""}${reservation.unit.rh === "positive" ? "+" : reservation.unit.rh === "negative" ? "-" : ""}`;
+    return {
+      id: reservation.reservationItem.id,
+      unitNumber: reservation.unit.unitNumber,
+      unitGroup,
+      expiryAt: reservation.unit.expiryAt.toISOString(),
+      requestReference: reservation.request.id,
+      institutionName: reservation.institutionName,
+      patientGroup,
+      crossmatch: latest
+        ? {
+            id: latest.id,
+            result: latest.result === "incompatible" ? "incompatible" : "compatible",
+            method: latest.method,
+            performedById: latest.performedBy,
+            reviewed: latest.reviewDecision === "confirmed" && Boolean(latest.reviewedAt),
+          }
+        : null,
+    };
+  });
 }
 
 function escapeHtml(value: string | number | null | undefined): string {
@@ -830,8 +1012,35 @@ export async function renderRequestForm(input: {
   };
   const request = row.request;
   const formNo = `REQ-${request.id}`;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Blood request ${escapeHtml(formNo)}</title><style>body{font:16px sans-serif;margin:32px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:8px}.signature{margin-top:48px;display:flex;justify-content:space-between}@media print{button{display:none}}</style></head><body><button onclick="window.print()">Print</button><h1>Blood request</h1><p>Form: ${escapeHtml(formNo)}</p><table><tr><th>Institution</th><td>${escapeHtml(row.institutionName)}</td></tr><tr><th>Patient</th><td>${escapeHtml(patient.fullName)}</td></tr><tr><th>National ID</th><td>${escapeHtml(patient.nationalId)}</td></tr><tr><th>Address</th><td>${escapeHtml(patient.address)}</td></tr>  <tr><th>Doctor</th><td>${escapeHtml(row.doctorEmail)}</td></tr><tr><th>License</th><td>${escapeHtml(row.doctorLicense)}</td></tr><tr><th>Component</th><td>${escapeHtml(request.componentType)}</td></tr><tr><th>Blood group</th><td>${escapeHtml(`${request.abo ?? ""}${request.rh === "positive" ? "+" : request.rh === "negative" ? "-" : ""}`)}</td></tr><tr><th>Quantity</th><td>${escapeHtml(request.qtyRequested)}</td></tr><tr><th>Priority</th><td>${escapeHtml(request.priority)}</td></tr><tr><th>Patient Hb (g/dL)</th><td>${escapeHtml(request.patientHbGdl)}</td></tr><tr><th>Indication</th><td>${escapeHtml(request.indication)}</td></tr><tr><th>Required by</th><td>${escapeHtml(request.requiredBy.toISOString())}</td></tr></table><div class="signature"><div>Doctor signature: __________________</div><div>Administration stamp: __________________</div></div></body></html>`;
-  const contentHash = crypto.createHash("sha256").update(html).digest("hex");
+  const issuedAt = new Date().toISOString();
+  const document = {
+    title: "Blood request",
+    number: formNo,
+    issuedAt,
+    sections: [
+      {
+        heading: "Request details",
+        rows: [
+          { label: "Institution", value: row.institutionName },
+          { label: "Patient", value: patient.fullName },
+          { label: "National ID", value: patient.nationalId },
+          { label: "Address", value: patient.address },
+          { label: "Doctor", value: row.doctorEmail },
+          { label: "License", value: row.doctorLicense ?? "-" },
+          { label: "Component", value: request.component },
+          { label: "Blood group", value: `${request.abo ?? ""}${request.rh === "positive" ? "+" : request.rh === "negative" ? "-" : ""}` },
+          { label: "Quantity", value: String(request.qtyrequestedRequested) },
+          { label: "Priority", value: request.priority },
+          { label: "Patient Hb (g/dL)", value: request.patientHbGdl ? String(request.patientHbGdl) : "-" },
+          { label: "Indication", value: request.indication ?? "-" },
+          { label: "Required by", value: request.requiredBy.toISOString() },
+        ],
+      },
+    ],
+    signatures: ["Doctor signature", "Administration stamp"],
+  };
+  const serialized = JSON.stringify(document);
+  const contentHash = crypto.createHash("sha256").update(serialized).digest("hex");
   await db.insert(formIssuances).values({
     formType: "request",
     formNo,
@@ -846,6 +1055,6 @@ export async function renderRequestForm(input: {
       contentHash,
     }),
   );
-  return html;
+  return document;
 }
 

@@ -37,12 +37,12 @@ const when = (v: unknown) => {
   return t ? formatDateTime(t) : undefined;
 };
 const componentOf = (r: Row) => {
-  const c = pick(r, 'component', 'component_type', 'componentType');
+  const c = pick(r, 'component', 'component_type', 'component');
   return c ? label(m.components, c) : undefined;
 };
 
 const requestRow = (r: Row, i: number): ResultRow => {
-  const units = pick(r, 'units', 'qty_requested', 'qtyRequested');
+  const units = pick(r, 'units', 'qtyrequested_requested', 'qtyrequestedRequested');
   const pr = pick(r, 'priority');
   const st = pick(r, 'status');
   return {
@@ -56,7 +56,7 @@ const requestRow = (r: Row, i: number): ResultRow => {
 const offerRow = (o: Row, i: number): ResultRow => {
   const center =
     pick(o, 'centerName', 'center_name') ?? (isRow(o.center) ? pick(o.center, 'name') : undefined) ?? pick(o, 'center_id');
-  const qty = pick(o, 'qtyOffered', 'qty_offered');
+  const qtyrequested = pick(o, 'qtyrequestedOffered', 'qtyrequested_offered');
   const dist = pick(o, 'distanceKm', 'distance_km');
   const eta = pick(o, 'etaMinutes', 'eta_minutes');
   const estimate = o.eta_is_estimate === true || o.etaIsEstimate === true;
@@ -65,7 +65,7 @@ const offerRow = (o: Row, i: number): ResultRow => {
     key: pick(o, 'id') ?? String(i),
     title: center ?? m.query.center,
     detail: join(
-      qty ? `${qty} ${m.query.unit}` : undefined,
+      qtyrequested ? `${qtyrequested} ${m.query.unit}` : undefined,
       dist ? `${dist} ${m.query.km}` : undefined,
       eta ? `${eta} ${m.query.minutes}${estimate ? ` ${m.query.estimate}` : ''}` : undefined,
     ),
@@ -108,7 +108,7 @@ export async function runQuery(q: AssistantQuery, signal?: AbortSignal): Promise
       const counts = new Map<string, number>();
       for (const r of items(await inventoryApi.getStock<unknown>({ limit: 100 }, signal))) {
         const key = join(groupOf(r), componentOf(r)) || m.query.stockFallback;
-        const n = Number(r.count ?? r.qty ?? r.units ?? 1);
+        const n = Number(r.count ?? r.qtyrequested ?? r.units ?? 1);
         counts.set(key, (counts.get(key) ?? 0) + (Number.isFinite(n) ? n : 1));
       }
       const rows = [...counts].slice(0, 12).map(([k, n]) => ({ key: k, title: k, badge: String(n) }));

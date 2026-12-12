@@ -38,10 +38,10 @@ export async function createRequest(input: {
     requestTraceId: input.requestId,
     patient,
     request: {
-      componentType: data.componentType,
+      component: data.component,
       abo: data.abo,
       rh: data.rh,
-      qtyRequested: data.qtyRequested,
+      qtyrequestedRequested: data.qtyrequestedRequested,
       priority: data.priority,
       requiredBy,
       patientHbGdl: data.patientHbGdl,

@@ -103,13 +103,13 @@ export async function patientIdentityController(request: Request, response: Resp
   const offerId = parsedUuid(request.params.id);
   if (!offerId) return invalid(response, "Invalid offer id");
   try {
-    response.status(200).json({
-      patient: await service.getPatientIdentity({
+    response.status(200).json(
+      await service.getPatientIdentity({
         actor: request.user!,
         offerId,
         requestId: getRequestId(request),
       }),
-    });
+    );
   } catch (error) {
     if (!fail(error, response)) throw error;
   }
@@ -208,12 +208,12 @@ export async function requestFormController(request: Request, response: Response
   const requestId = parsedUuid(request.params.id);
   if (!requestId) return invalid(response, "Invalid request id");
   try {
-    const html = await service.renderRequestForm({
+    const document = await service.renderRequestForm({
       actor: request.user!,
       requestId,
       requestTraceId: getRequestId(request),
     });
-    response.status(200).type("html").send(html);
+    response.status(200).json(document);
   } catch (error) {
     if (!fail(error, response)) throw error;
   }

@@ -53,10 +53,10 @@ export async function createRequestWithPatient(input: {
     keyVer: number;
   };
   request: {
-    componentType: string;
+    component: string;
     abo: "A" | "B" | "AB" | "O";
     rh: "positive" | "negative";
-    qtyRequested: number;
+    qtyrequestedRequested: number;
     priority: string;
     requiredBy: Date;
     patientHbGdl?: number;
@@ -103,10 +103,10 @@ export async function createRequestWithPatient(input: {
         institutionId: input.institutionId,
         requestedBy: input.requestedBy,
         patientId: patient.id,
-        componentType: input.request.componentType,
+        component: input.request.component,
         abo: input.request.abo,
         rh: input.request.rh,
-        qtyRequested: input.request.qtyRequested,
+        qtyrequestedRequested: input.request.qtyrequestedRequested,
         priority: input.request.priority,
         requiredBy: input.request.requiredBy,
         status: "Open",
@@ -129,7 +129,7 @@ export async function createRequestWithPatient(input: {
         and(
           eq(bloodCenters.type, "storage"),
           eq(bloodCenters.status, "active"),
-          eq(bloodUnits.componentType, input.request.componentType),
+          eq(bloodUnits.component, input.request.component),
           eq(bloodUnits.abo, input.request.abo),
           eq(bloodUnits.rh, input.request.rh),
           eq(bloodUnits.status, "released"),
@@ -207,8 +207,8 @@ function requestSummary<
   T extends {
     abo: string | null;
     rh: string | null;
-    componentType: string;
-    qtyRequested: number;
+    component: string;
+    qtyrequestedRequested: number;
     createdAt: Date | null;
   },
 >(row: T) {
@@ -217,8 +217,8 @@ function requestSummary<
   }
 
   const {
-    componentType,
-    qtyRequested,
+    component,
+    qtyrequestedRequested,
     abo,
     rh,
     createdAt,
@@ -227,8 +227,8 @@ function requestSummary<
   return {
     ...remaining,
     bloodGroup: `${abo ?? ""}${rh === "positive" ? "+" : rh === "negative" ? "-" : ""}`,
-    component: componentType,
-    units: qtyRequested,
+    component: component,
+    units: qtyrequestedRequested,
     createdAt: createdAt.toISOString(),
   };
 }
@@ -274,12 +274,12 @@ export async function listRequestsByInstitution(
   const rows = await db
     .select({
       id: bloodRequests.id,
-      componentType: bloodRequests.componentType,
+      component: bloodRequests.component,
       abo: bloodRequests.abo,
       rh: bloodRequests.rh,
-      qtyRequested: bloodRequests.qtyRequested,
-      qtyApproved: bloodRequests.qtyApproved,
-      qtyReceived: bloodRequests.qtyReceived,
+      qtyrequestedRequested: bloodRequests.qtyrequestedRequested,
+      qtyrequestedApproved: bloodRequests.qtyrequestedApproved,
+      qtyrequestedReceived: bloodRequests.qtyrequestedReceived,
       priority: bloodRequests.priority,
       status: bloodRequests.status,
       requiredBy: bloodRequests.requiredBy,
@@ -348,12 +348,12 @@ export async function listInboxRequestsForCenter(
   const rows = await db
     .select({
       id: bloodRequests.id,
-      componentType: bloodRequests.componentType,
+      component: bloodRequests.component,
       abo: bloodRequests.abo,
       rh: bloodRequests.rh,
-      qtyRequested: bloodRequests.qtyRequested,
-      qtyApproved: bloodRequests.qtyApproved,
-      qtyReceived: bloodRequests.qtyReceived,
+      qtyrequestedRequested: bloodRequests.qtyrequestedRequested,
+      qtyrequestedApproved: bloodRequests.qtyrequestedApproved,
+      qtyrequestedReceived: bloodRequests.qtyrequestedReceived,
       priority: bloodRequests.priority,
       status: bloodRequests.status,
       requiredBy: bloodRequests.requiredBy,
@@ -506,11 +506,11 @@ export async function createOfferForRequest(input: {
     const [bloodRequest] = await tx
       .select({
         id: bloodRequests.id,
-        componentType: bloodRequests.componentType,
+        component: bloodRequests.component,
         abo: bloodRequests.abo,
         rh: bloodRequests.rh,
-        qtyRequested: bloodRequests.qtyRequested,
-        qtyApproved: bloodRequests.qtyApproved,
+        qtyrequestedRequested: bloodRequests.qtyrequestedRequested,
+        qtyrequestedApproved: bloodRequests.qtyrequestedApproved,
         status: bloodRequests.status,
       })
       .from(bloodRequests)
@@ -526,19 +526,19 @@ export async function createOfferForRequest(input: {
     }
 
     const remainingQty =
-      bloodRequest.qtyRequested - (bloodRequest.qtyApproved ?? 0);
+      bloodRequest.qtyrequestedRequested - (bloodRequest.qtyrequestedApproved ?? 0);
     if (remainingQty <= 0) {
       throw new OfferError("REQUEST_NOT_OPEN");
     }
 
-    const qtyOffered =
+    const qtyrequestedOffered =
       input.data.decision === "decline"
         ? 0
         : input.data.decision === "partial"
-          ? input.data.qtyOffered
+          ? input.data.qtyrequestedOffered
           : remainingQty;
 
-    if (qtyOffered > remainingQty) {
+    if (qtyrequestedOffered > remainingQty) {
       throw new OfferError("INVALID_OFFER_QUANTITY");
     }
 
@@ -548,7 +548,7 @@ export async function createOfferForRequest(input: {
         : new Date(Date.now() + 60 * 60 * 1000);
     let selectedUnits: Array<{ id: string; version: number }> = [];
 
-    if (qtyOffered > 0) {
+    if (qtyrequestedOffered > 0) {
       if (!bloodRequest.abo || !bloodRequest.rh || !holdUntil) {
         throw new OfferError("REQUEST_NOT_OPEN");
       }
@@ -562,7 +562,7 @@ export async function createOfferForRequest(input: {
         .where(
           and(
             eq(bloodUnits.centerId, input.centerId),
-            eq(bloodUnits.componentType, bloodRequest.componentType),
+            eq(bloodUnits.component, bloodRequest.component),
             eq(bloodUnits.abo, bloodRequest.abo),
             eq(bloodUnits.rh, bloodRequest.rh),
             eq(bloodUnits.status, "released"),
@@ -582,10 +582,10 @@ export async function createOfferForRequest(input: {
           ),
         )
         .orderBy(asc(bloodUnits.expiryAt), asc(bloodUnits.id))
-        .limit(qtyOffered)
+        .limit(qtyrequestedOffered)
         .for("update", { skipLocked: true });
 
-      if (selectedUnits.length < qtyOffered) {
+      if (selectedUnits.length < qtyrequestedOffered) {
         throw new OfferError("INSUFFICIENT_STOCK");
       }
     }
@@ -596,7 +596,7 @@ export async function createOfferForRequest(input: {
         requestId: input.requestId,
         centerId: input.centerId,
         status: input.data.decision === "decline" ? "declined" : "offered",
-        qtyOffered,
+        qtyrequestedOffered,
         holdUntil,
         respondedBy: input.actor.id,
       })
@@ -646,7 +646,7 @@ export async function createOfferForRequest(input: {
       requestId: input.requestTraceId,
       meta: {
         decision: input.data.decision,
-        qtyOffered,
+        qtyrequestedOffered,
         reason: input.data.decision === "decline" ? input.data.reason : undefined,
       },
     });
@@ -666,12 +666,12 @@ export async function getRequestById(requestId: string, institutionId: string) {
   const [request] = await db
     .select({
       id: bloodRequests.id,
-      componentType: bloodRequests.componentType,
+      component: bloodRequests.component,
       abo: bloodRequests.abo,
       rh: bloodRequests.rh,
-      qtyRequested: bloodRequests.qtyRequested,
-      qtyApproved: bloodRequests.qtyApproved,
-      qtyReceived: bloodRequests.qtyReceived,
+      qtyrequestedRequested: bloodRequests.qtyrequestedRequested,
+      qtyrequestedApproved: bloodRequests.qtyrequestedApproved,
+      qtyrequestedReceived: bloodRequests.qtyrequestedReceived,
       priority: bloodRequests.priority,
       status: bloodRequests.status,
       requiredBy: bloodRequests.requiredBy,
@@ -702,7 +702,7 @@ export async function getRequestById(requestId: string, institutionId: string) {
       id: offers.id,
       centerName: bloodCenters.name,
       status: offers.status,
-      qtyOffered: offers.qtyOffered,
+      qtyrequestedOffered: offers.qtyrequestedOffered,
       distanceKm: offers.distanceKm,
       etaMinutes: offers.etaMinutes,
       etaIsEstimate: offers.etaIsEstimate,
@@ -714,8 +714,8 @@ export async function getRequestById(requestId: string, institutionId: string) {
 
   return {
     ...requestSummary(request),
-    qtyApproved: request.qtyApproved,
-    qtyReceived: request.qtyReceived,
+    qtyrequestedApproved: request.qtyrequestedApproved,
+    qtyrequestedReceived: request.qtyrequestedReceived,
     offers: requestOffers,
   };
 }
@@ -862,8 +862,8 @@ export async function cancelRequest(input: {
       .set({
         status: nextStatus,
         cancelledAt: nextStatus === "Cancelled" ? now : null,
-        qtyApproved:
-          nextStatus === "Cancelled" ? 0 : request.qtyApproved,
+        qtyrequestedApproved:
+          nextStatus === "Cancelled" ? 0 : request.qtyrequestedApproved,
       })
       .where(eq(bloodRequests.id, request.id))
       .returning();

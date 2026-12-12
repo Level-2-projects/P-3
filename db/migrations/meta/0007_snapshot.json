@@ -3077,8 +3077,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "qty_requested": {
-          "name": "qty_requested",
+        "qtyrequested_requested": {
+          "name": "qtyrequested_requested",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -3101,14 +3101,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "qty_approved": {
-          "name": "qty_approved",
+        "qtyrequested_approved": {
+          "name": "qtyrequested_approved",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
-        "qty_received": {
-          "name": "qty_received",
+        "qtyrequested_received": {
+          "name": "qtyrequested_received",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -3282,8 +3282,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "qty_offered": {
-          "name": "qty_offered",
+        "qtyrequested_offered": {
+          "name": "qtyrequested_offered",
           "type": "integer",
           "primaryKey": false,
           "notNull": true

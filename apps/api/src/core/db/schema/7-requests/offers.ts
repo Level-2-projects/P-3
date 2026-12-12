@@ -25,7 +25,7 @@ export const offers = pgTable(
       .references(() => bloodCenters.id, { onDelete: "restrict" }),
 
     status: varchar("status", { length: 50 }).notNull(),
-    qtyOffered: integer("qty_offered").notNull(),
+    qtyrequestedOffered: integer("qtyrequested_offered").notNull(),
     distanceKm: numeric("distance_km", {
       precision: 8,
       scale: 2,

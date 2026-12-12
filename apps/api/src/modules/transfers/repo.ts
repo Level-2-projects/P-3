@@ -143,7 +143,7 @@ export async function issueOffer(input: {
       .for("update");
     if (
       reservations.length === 0 ||
-      reservations.length !== offer.qtyOffered
+      reservations.length !== offer.qtyrequestedOffered
     ) {
       throw new TransferError("ISSUE_REQUIREMENTS_NOT_MET");
     }
@@ -443,7 +443,7 @@ async function recomputeRequestReceiptState(tx: Tx, requestId: string) {
     .innerJoin(offers, eq(offers.id, transfers.offerId))
     .where(eq(offers.requestId, requestId));
   const received = rows.filter((row) => row.condition === "ok").length;
-  const approved = request.qtyApproved ?? request.qtyRequested;
+  const approved = request.qtyrequestedApproved ?? request.qtyrequestedRequested;
   const outstanding = rows.some((row) =>
     ["issued", "dispatched"].includes(row.transferStatus),
   );
@@ -452,19 +452,19 @@ async function recomputeRequestReceiptState(tx: Tx, requestId: string) {
       ? outstanding
         ? "CancelRequested"
         : "Cancelled"
-      : received >= request.qtyRequested
+      : received >= request.qtyrequestedRequested
         ? "Completed"
         : outstanding
           ? "InFulfilment"
           : received > 0
             ? "PartiallyCompleted"
-            : approved >= request.qtyRequested
+            : approved >= request.qtyrequestedRequested
               ? "Covered"
               : "Open";
   await tx
     .update(bloodRequests)
     .set({
-      qtyReceived: received,
+      qtyrequestedReceived: received,
       status,
       cancelledAt:
         status === "Cancelled" ? (request.cancelledAt ?? new Date()) : null,
@@ -482,7 +482,7 @@ async function reduceApprovedQuantity(tx: Tx, requestId: string) {
   if (!request) return;
   await tx
     .update(bloodRequests)
-    .set({ qtyApproved: Math.max(0, (request.qtyApproved ?? 0) - 1) })
+    .set({ qtyrequestedApproved: Math.max(0, (request.qtyrequestedApproved ?? 0) - 1) })
     .where(eq(bloodRequests.id, requestId));
 }
 
@@ -755,11 +755,11 @@ export async function recallDonation(input: {
             eq(reservationItems.active, true),
           ),
         );
-      const newQty = Math.min(removed.offer.qtyOffered, remaining.length);
+      const newQty = Math.min(removed.offer.qtyrequestedOffered, remaining.length);
       await tx
         .update(offers)
         .set({
-          qtyOffered: newQty,
+          qtyrequestedOffered: newQty,
           status: newQty === 0 ? "failed" : removed.offer.status,
         })
         .where(eq(offers.id, offerId));
@@ -775,17 +775,17 @@ export async function recallDonation(input: {
           .for("update")
           .limit(1);
         if (request) {
-          const qtyApproved = Math.max(
+          const qtyrequestedApproved = Math.max(
             0,
-            (request.qtyApproved ?? 0) - removed.count,
+            (request.qtyrequestedApproved ?? 0) - removed.count,
           );
           await tx
             .update(bloodRequests)
             .set({
-              qtyApproved,
+              qtyrequestedApproved,
               status:
                 ["Open", "Covered"].includes(request.status) &&
-                qtyApproved < request.qtyRequested
+                qtyrequestedApproved < request.qtyrequestedRequested
                   ? "Open"
                   : request.status,
             })
@@ -847,12 +847,12 @@ async function recordFormIssuance(
     formNo: string;
     entityType: string;
     entityId: string;
-    html: string;
+    content: string;
   },
 ) {
   const contentHash = crypto
     .createHash("sha256")
-    .update(input.html, "utf8")
+    .update(input.content, "utf8")
     .digest("hex");
   await tx.insert(formIssuances).values({
     formType: input.formType,
@@ -920,17 +920,34 @@ export async function renderDocument(input: {
         row.patient.keyVer,
       );
       const itemRows = items
-        .map(
-          ({ unit }) =>
-            `<tr><td>${escapeHtml(unit.unitNumber)}</td><td>${escapeHtml(unit.componentType)}</td><td>${escapeHtml(`${unit.abo ?? ""}${unit.rh === "positive" ? "+" : unit.rh === "negative" ? "-" : ""}`)}</td><td>${escapeHtml(unit.expiryAt.toISOString())}</td><td>Compatible</td></tr>`,
-        )
-        .join("");
       const formNo = `RCPT-${row.transfer.id}`;
-      const html = documentHtml(
-        "Blood issue receipt",
-        formNo,
-        `<table><tr><th>Blood center</th><td>${escapeHtml(row.centerName)}</td></tr><tr><th>Request number</th><td>${escapeHtml(row.request.id)}</td></tr><tr><th>Patient</th><td>${escapeHtml(patientName)}</td></tr><tr><th>Patient Hb (g/dL)</th><td>${escapeHtml(row.request.patientHbGdl)}</td></tr><tr><th>Case / indication</th><td>${escapeHtml(row.request.indication)}</td></tr><tr><th>Priority</th><td>${escapeHtml(row.request.priority)}</td></tr></table><h2>Issued units</h2><table><tr><th>Unit number</th><th>Component</th><th>Blood group</th><th>Expiry</th><th>Crossmatch</th></tr>${itemRows}</table><div style="margin-top:48px">Receiver name: ____________________ &nbsp; Signature: ____________________</div>`,
-      );
+      const document = {
+        title: "Blood issue receipt",
+        number: formNo,
+        issuedAt: new Date().toISOString(),
+        sections: [
+          {
+            heading: "Receipt details",
+            rows: [
+              { label: "Blood center", value: row.centerName },
+              { label: "Request number", value: row.request.id },
+              { label: "Patient", value: patientName },
+              { label: "Patient Hb (g/dL)", value: row.request.patientHbGdl ? String(row.request.patientHbGdl) : "-" },
+              { label: "Case / indication", value: row.request.indication ?? "-" },
+              { label: "Priority", value: row.request.priority },
+            ],
+          },
+          {
+            heading: "Issued units",
+            rows: items.map(({ unit }) => ({
+              label: unit.unitNumber,
+              value: `${unit.component} · ${unit.abo ?? ""}${unit.rh === "positive" ? "+" : unit.rh === "negative" ? "-" : ""} · ${unit.expiryAt.toISOString()}`,
+            })),
+          },
+        ],
+        signatures: ["Receiver signature"],
+      };
+      const serialized = JSON.stringify(document);
       await recordFormIssuance(tx, {
         actor: input.actor,
         requestId: input.requestId,
@@ -938,9 +955,9 @@ export async function renderDocument(input: {
         formNo,
         entityType: "transfer",
         entityId: row.transfer.id,
-        html,
+        content: serialized,
       });
-      return html;
+      return document;
     }
 
     const [unit] = await tx
@@ -972,11 +989,23 @@ export async function renderDocument(input: {
 
     const group = `${unit.abo ?? ""}${unit.rh === "positive" ? "+" : unit.rh === "negative" ? "-" : ""}`;
     const formNo = `LBL-${unit.id}`;
-    const html = documentHtml(
-      "Blood unit label",
-      formNo,
-      `<div class="label"><strong>Unit:</strong> ${escapeHtml(unit.unitNumber)}<br><strong>Component:</strong> ${escapeHtml(unit.componentType)}<br><strong>Blood group:</strong> ${escapeHtml(group)}<br><strong>Expiry:</strong> ${escapeHtml(unit.expiryAt.toISOString())}<br><strong>Label code:</strong> ${escapeHtml(unit.labelCode)}</div>`,
-    );
+    const document = {
+      title: "Blood unit label",
+      number: formNo,
+      issuedAt: new Date().toISOString(),
+      sections: [
+        {
+          rows: [
+            { label: "Unit", value: unit.unitNumber },
+            { label: "Component", value: unit.component },
+            { label: "Blood group", value: group },
+            { label: "Expiry", value: unit.expiryAt.toISOString() },
+            { label: "Label code", value: unit.labelCode ?? "-" },
+          ],
+        },
+      ],
+    };
+    const serialized = JSON.stringify(document);
     await recordFormIssuance(tx, {
       actor: input.actor,
       requestId: input.requestId,
@@ -984,9 +1013,9 @@ export async function renderDocument(input: {
       formNo,
       entityType: "blood_unit",
       entityId: unit.id,
-      html,
+      content: serialized,
     });
-    return html;
+    return document;
   });
 }
 

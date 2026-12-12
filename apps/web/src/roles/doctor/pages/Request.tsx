@@ -28,12 +28,12 @@ const s = m.summary;
 function readPrefill(params: URLSearchParams): Partial<FormValues> {
   const out: Partial<FormValues> = {};
   const component = params.get('component');
-  const group = params.get('group')?.replace(' ', '+'); // "+" arrives as a space in query strings
-  const qty = params.get('qty');
+  const group = params.get('group')?.replace(' ', "POSITIVE"); // "+" arrives as a space in query strings
+  const qtyrequested = params.get('qtyrequested');
   const priority = params.get('priority');
   if (component && isComponent(component)) out.component = component;
   if (group && isBloodGroup(group)) out.group = group;
-  if (qty && /^\d{1,2}$/.test(qty) && Number(qty) >= 1 && Number(qty) <= MAX_QTY) out.qty = qty;
+  if (qtyrequested && /^\d{1,2}$/.test(qtyrequested) && Number(qtyrequested) >= 1 && Number(qtyrequested) <= MAX_QTY) out.qtyrequested = qtyrequested;
   if (priority && isPriority(priority)) out.priority = priority;
   return out;
 }
@@ -55,12 +55,12 @@ export const NewRequest: React.FC = () => {
   const [{ defaults, prefilled }] = useState(() => {
     const a = readAssistantPrefill(location.state);
     const p: Partial<FormValues> = a
-      ? { component: a.component, group: a.group, qty: String(a.qty), priority: a.priority }
+      ? { component: a.component, group: a.group, qtyrequested: String(a.qtyrequested), priority: a.priority }
       : readPrefill(params);
     return {
       prefilled: Object.keys(p).length > 0,
       defaults: {
-        nationalId: '', fullName: '', address: '', component: 'red_cells', group: '', qty: '1',
+        nationalId: '', fullName: '', address: '', component: 'red_cells', group: '', qtyrequested: '1',
         priority: 'urgent', hb: '', indication: '', indicationNote: '', ...p,
       } as FormValues,
     };
@@ -78,8 +78,8 @@ export const NewRequest: React.FC = () => {
   /* ---- live summary ---- */
   const w = watch();
   const priority = (isPriority(w.priority) ? w.priority : 'urgent') as RequestPriority;
-  const qtyNum = Number(w.qty) || 0;
-  const bump = (d: number) => setValue('qty', String(Math.min(MAX_QTY, Math.max(1, (qtyNum || 1) + d))), { shouldValidate: true });
+  const qtyrequestedNum = Number(w.qtyrequested) || 0;
+  const bump = (d: number) => setValue('qtyrequested', String(Math.min(MAX_QTY, Math.max(1, (qtyrequestedNum || 1) + d))), { shouldValidate: true });
   const checks = [
     { ok: nid.length === 14, label: s.nid },
     { ok: w.fullName.trim().split(/\s+/).filter(Boolean).length >= 4, label: s.name },
@@ -119,7 +119,7 @@ export const NewRequest: React.FC = () => {
             <BloodDetails_newRequest
               register={register}
               errors={errors}
-              qtyNum={qtyNum}
+              qtyrequestedNum={qtyrequestedNum}
               bump={bump}
             />
 
@@ -138,7 +138,7 @@ export const NewRequest: React.FC = () => {
               <div>
                 <p className="font-label-sm text-label-sm uppercase tracking-widest text-on-primary-container">{s.title}</p>
                 <p className="font-title-lg text-title-lg">{componentLabel(w.component)}</p>
-                <p className="font-mono text-body-md">× {qtyNum || '—'}</p>
+                <p className="font-mono text-body-md">× {qtyrequestedNum || '—'}</p>
               </div>
             </div>
             <div className="p-space-lg space-y-space-md">

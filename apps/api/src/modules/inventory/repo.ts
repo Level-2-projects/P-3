@@ -142,7 +142,7 @@ export async function listInventory(
     conditions.push(eq(bloodUnits.rh, rh));
   }
   if (query.component) {
-    conditions.push(eq(bloodUnits.componentType, query.component));
+    conditions.push(eq(bloodUnits.component, query.component));
   }
   if (query.status) {
     conditions.push(eq(bloodUnits.status, query.status));

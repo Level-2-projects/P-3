@@ -110,8 +110,8 @@
         "partialHint": "The rest of the request keeps being routed to other centers.",
         "decline": "Decline",
         "declineHint": "The request moves on to other centers.",
-        "qty": "Units to offer",
-        "qtyError": "Enter a number from 1 to {max}.",
+        "qtyrequested": "Units to offer",
+        "qtyrequestedError": "Enter a number from 1 to {max}.",
         "reason": "Reason",
         "reasonSelect": "Select a reason",
         "declineReasons": {

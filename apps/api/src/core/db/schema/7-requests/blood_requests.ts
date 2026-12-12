@@ -35,10 +35,10 @@ export const bloodRequests = pgTable(
       .notNull()
       .references(() => patients.id, { onDelete: "restrict" }),
 
-    componentType: varchar("component_type", { length: 100 }).notNull(),
+    component: varchar("component_type", { length: 100 }).notNull(),
     abo: aboGroupEnum("abo"),
     rh: rhTypeEnum("rh"),
-    qtyRequested: integer("qty_requested").notNull(),
+    qtyrequestedRequested: integer("qtyrequested_requested").notNull(),
     priority: varchar("priority", { length: 50 }).notNull(),
     requiredBy: timestamp("required_by", {
       withTimezone: true,
@@ -46,8 +46,8 @@ export const bloodRequests = pgTable(
     }).notNull(),
     status: varchar("status", { length: 50 }).notNull(),
 
-    qtyApproved: integer("qty_approved"),
-    qtyReceived: integer("qty_received"),
+    qtyrequestedApproved: integer("qtyrequested_approved"),
+    qtyrequestedReceived: integer("qtyrequested_received"),
     
     patientHbGdl: numeric("patient_hb_g_dl", {
       precision: 4,

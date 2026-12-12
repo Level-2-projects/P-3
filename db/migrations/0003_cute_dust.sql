@@ -3,7 +3,7 @@ CREATE TABLE "offers" (
 	"request_id" uuid NOT NULL,
 	"center_id" uuid NOT NULL,
 	"status" varchar(50) NOT NULL,
-	"qty_offered" integer NOT NULL,
+	"qtyrequested_offered" integer NOT NULL,
 	"distance_km" numeric(8, 2),
 	"eta_minutes" integer,
 	"eta_is_estimate" boolean,

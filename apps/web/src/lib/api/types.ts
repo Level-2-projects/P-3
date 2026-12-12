@@ -194,7 +194,7 @@ export interface RequestOffer {
   id: string;
   centerName: string;
   status: OfferStatus;
-  qtyOffered: number;
+  qtyrequestedOffered: number;
   distanceKm?: number | null;
   etaMinutes?: number | null;
   etaIsEstimate?: boolean;
@@ -205,8 +205,8 @@ export interface RequestOffer {
 }
 
 export interface DoctorRequestDetail extends DoctorRequestSummary {
-  qtyApproved?: number;
-  qtyReceived?: number;
+  qtyrequestedApproved?: number;
+  qtyrequestedReceived?: number;
   offers?: RequestOffer[];
 }
 
@@ -344,7 +344,7 @@ export interface BankOfferSample {
 }
 export interface BankOffer {
   id: string; requestId: string; requestReference?: string; institutionName: string;
-  bloodGroup: BloodGroup; component: BloodComponent; qtyRequested: number; qtyOffered: number;
+  bloodGroup: BloodGroup; component: BloodComponent; qtyrequestedRequested: number; qtyrequestedOffered: number;
   priority: RequestPriority; status: OfferStatus;
   holdUntil?: string | null; fulfillmentDeadline?: string | null;
   paperAuthorization: 'pending' | 'verified';

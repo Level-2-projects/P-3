@@ -25,7 +25,7 @@ export const bloodUnits = pgTable(
 
     unitNumber: varchar("unit_number", { length: 100 }).notNull(),
     labelCode: varchar("label_code", { length: 100 }),
-    componentType: varchar("component_type", { length: 100 }),
+    component: varchar("component_type", { length: 100 }),
 
     abo: aboGroupEnum("abo"),
     rh: rhTypeEnum("rh"),

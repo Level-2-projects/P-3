@@ -866,7 +866,7 @@ export async function recordDonation(input: {
       .values({
         donationId: donation.id,
         unitNumber: input.data.unitNumber,
-        componentType: "whole_blood",
+        component: "whole_blood",
         expiryAt,
         expiryPolicyVersionId: policy.version.id,
         centerId,

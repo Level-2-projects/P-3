@@ -60,7 +60,15 @@ export async function listPublishedKbController(
     return;
   }
   const result = await service.listPublishedArticles(parsed.data.limit);
-  response.status(200).json(result);
+  response.status(200).json(
+    result.items.map((article) => ({
+      id: article.id,
+      title: article.question,
+      summary: article.answer,
+      category: article.keywords[0] ?? "Knowledge",
+      publishedAt: article.publishedAt,
+    })),
+  );
 }
 
 export async function createKbArticleController(

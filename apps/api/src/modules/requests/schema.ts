@@ -7,10 +7,10 @@ export const createRequestSchema = z.object({
     fullName: z.string().trim().min(2).max(255),
     address: z.string().trim().max(500).optional(),
   }),
-  componentType: z.string().trim().min(1).max(100),
+  component: z.string().trim().min(1).max(100),
   abo: z.enum(aboGroupEnum.enumValues),
   rh: z.enum(rhTypeEnum.enumValues),
-  qtyRequested: z.number().int().min(1).max(20),
+  qtyrequestedRequested: z.number().int().min(1).max(20),
   priority: z.enum(["routine", "urgent", "emergency"]),
   patientHbGdl: z.number().min(1).max(25).optional(),
   indication: z.string().trim().max(500).optional(),
@@ -22,7 +22,7 @@ export const createOfferSchema = z.discriminatedUnion("decision", [
   }),
   z.object({
     decision: z.literal("partial"),
-    qtyOffered: z.number().int().min(1).max(20),
+    qtyrequestedOffered: z.number().int().min(1).max(20),
   }),
   z.object({
     decision: z.literal("decline"),

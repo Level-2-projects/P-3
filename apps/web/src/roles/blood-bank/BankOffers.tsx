@@ -23,10 +23,10 @@ const OfferRow: React.FC<{ o: BankOffer }> = ({ o }) => (
       <div className="min-w-0 space-y-space-xs">
         <div className="flex flex-wrap items-center gap-space-sm">
           <p className="font-title-md text-title-md text-on-surface">
-            {componentLabel(o.component)} · <span className="font-mono">{o.qtyOffered}</span>/<span className="font-mono">{o.qtyRequested}</span> {m.common.units}
+            {componentLabel(o.component)} · <span className="font-mono">{o.qtyrequestedOffered}</span>/<span className="font-mono">{o.qtyrequestedRequested}</span> {m.common.units}
           </p>
           <PriorityPill priority={o.priority} />
-          {o.qtyOffered < o.qtyRequested && <Pill tone="info">{o8.partial}</Pill>}
+          {o.qtyrequestedOffered < o.qtyrequestedRequested && <Pill tone="info">{o8.partial}</Pill>}
         </div>
         <p className="font-body-sm text-body-sm text-secondary">
           {o.requestReference && <span className="font-mono">{o.requestReference} · </span>}{o.institutionName}

@@ -100,7 +100,7 @@
                 "address": "Address",
                 "component": "Component",
                 "group": "Blood group and Rh",
-                "qty": "Quantity",
+                "qtyrequested": "Quantity",
                 "priority": "Priority",
                 "hb": "Patient hemoglobin (g/dL)",
                 "hbHint": "Optional. Appears on the receipt form.",
@@ -133,12 +133,12 @@
                 "address": "Enter the patient address.",
                 "component": "Choose a component.",
                 "group": "Choose a blood group.",
-                "qty": "Quantity must be between 1 and 20.",
+                "qtyrequested": "Quantity must be between 1 and 20.",
                 "priority": "Choose a priority.",
                 "hb": "Hemoglobin must be between 5 and 25 g/dL.",
                 "note": "Notes are limited to 300 characters."
             },
-            "qty": {
+            "qtyrequested": {
                 "increase": "Increase quantity",
                 "decrease": "Decrease quantity"
             },

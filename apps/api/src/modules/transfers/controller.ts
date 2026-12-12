@@ -186,17 +186,13 @@ export async function renderDocumentController(
     return;
   }
   try {
-    const html = await service.renderDocument({
+    const document = await service.renderDocument({
       actor: request.user!,
       docType: parsedType.data,
       entityId: parsedId.data,
       requestId: requestId(request),
     });
-    response
-      .status(200)
-      .set("Content-Type", "text/html; charset=utf-8")
-      .set("Cache-Control", "no-store")
-      .send(html);
+    response.status(200).json(document);
   } catch (error) {
     if (!handleError(error, response)) throw error;
   }

@@ -36,7 +36,7 @@ function resolve(card: AssistantCard): Target | null {
             component_type: p.component_type,
             abo: p.abo,
             rh: p.rh,
-            qty_requested: p.qty_requested,
+            qtyrequested_requested: p.qtyrequested_requested,
             priority: p.priority,
           },
         },

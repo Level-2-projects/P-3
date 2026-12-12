@@ -37,8 +37,8 @@ export const ActionCardSchema = z.discriminatedUnion('action', [
         defaults: z.object({
             component_type: z.string(),
             abo: z.enum(['A', 'B', 'AB', 'O']),
-            rh: z.enum(['+', '-']),
-            qty_requested: z.number().int().positive(),
+            rh: z.enum(["POSITIVE", "NEGATIVE"]),
+            qtyrequested_requested: z.number().int().positive(),
             priority: z.enum(['emergency', 'urgent', 'routine']),
         }),
     }),

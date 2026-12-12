@@ -36,9 +36,23 @@ export const returnSchema = z.object({
 });
 
 export const recallSchema = z.object({
-  reasonCode: z.string().trim().min(1).max(100),
+  reasonCode: z.string().trim().min(1).max(100).optional(),
+  reason: z.string().trim().min(1).max(100).optional(),
   note: z.string().trim().max(500).optional(),
-});
+})
+  .superRefine((value, context) => {
+    if (!value.reasonCode && !value.reason) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["reasonCode"],
+        message: "reasonCode is required",
+      });
+    }
+  })
+  .transform((value) => ({
+    reasonCode: value.reasonCode ?? value.reason!,
+    note: value.note,
+  }));
 
 export const documentTypeSchema = z.enum(["receipt", "label"]);
 

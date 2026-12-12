@@ -43,7 +43,7 @@ const ModeOption: React.FC<{
 
 const RespondModal: React.FC<{ request: BankInboxRequest | null; onClose: () => void }> = ({ request, onClose }) => {
   const [mode, setMode] = useState<Mode>('accept');
-  const [qty, setQty] = useState('1');
+  const [qtyrequested, setQty] = useState('1');
   const [reason, setReason] = useState('');
   const keyRef = useRef(newIdempotencyKey());
   const respond = useBankAction(
@@ -51,15 +51,15 @@ const RespondModal: React.FC<{ request: BankInboxRequest | null; onClose: () => 
     () => { keyRef.current = newIdempotencyKey(); onClose(); },
   );
   const max = request?.units ?? 0;
-  const qtyNum = Number(qty);
-  const qtyOk = /^\d{1,2}$/.test(qty) && qtyNum >= 1 && qtyNum < max;
-  const valid = mode === 'accept' || (mode === 'partial' && qtyOk) || (mode === 'decline' && !!reason);
+  const qtyrequestedNum = Number(qtyrequested);
+  const qtyrequestedOk = /^\d{1,2}$/.test(qtyrequested) && qtyrequestedNum >= 1 && qtyrequestedNum < max;
+  const valid = mode === 'accept' || (mode === 'partial' && qtyrequestedOk) || (mode === 'decline' && !!reason);
   const lowStock = mode === 'accept' && request?.availableUnits != null && request.availableUnits < max;
 
   const submit = () => {
     const body: JsonObject =
-      mode === 'accept' ? { decision: 'accept', qty: max }
-      : mode === 'partial' ? { decision: 'partial', qty: qtyNum }
+      mode === 'accept' ? { decision: 'accept', qtyrequested: max }
+      : mode === 'partial' ? { decision: 'partial', qtyrequested: qtyrequestedNum }
       : { decision: 'decline', reason };
     respond.mutate(body);
   };
@@ -92,8 +92,8 @@ const RespondModal: React.FC<{ request: BankInboxRequest | null; onClose: () => 
         </p>
       )}
       {mode === 'partial' && (
-        <Field label={r8.qty} htmlFor="r-qty" required error={qty && !qtyOk ? r8.qtyError.replace('{max}', String(max - 1)) : undefined}>
-          <input id="r-qty" value={qty} onChange={(e) => setQty(e.target.value)} className={`${inputCls} font-mono`} inputMode="numeric" maxLength={2} />
+        <Field label={r8.qtyrequested} htmlFor="r-qtyrequested" required error={qtyrequested && !qtyrequestedOk ? r8.qtyrequestedError.replace('{max}', String(max - 1)) : undefined}>
+          <input id="r-qtyrequested" value={qtyrequested} onChange={(e) => setQty(e.target.value)} className={`${inputCls} font-mono`} inputMode="numeric" maxLength={2} />
         </Field>
       )}
       {mode === 'decline' && (

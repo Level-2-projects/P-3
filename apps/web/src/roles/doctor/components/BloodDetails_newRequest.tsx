@@ -12,11 +12,11 @@ const c = enMessages.Doctor.common;
 interface BloodDetailsSectionProps {
   register: UseFormRegister<FormValues>;
   errors: FieldErrors<FormValues>;
-  qtyNum: number;
+  qtyrequestedNum: number;
   bump: (delta: number) => void;
 }
 
-export const BloodDetails_newRequest: React.FC<BloodDetailsSectionProps> = ({ register, errors, qtyNum, bump }) => (
+export const BloodDetails_newRequest: React.FC<BloodDetailsSectionProps> = ({ register, errors, qtyrequestedNum, bump }) => (
   <FormSection step={3} icon="water_drop" title={m.sections.blood}>
     <div className="grid md:grid-cols-2 gap-space-md">
       <Field label={m.fields.component} htmlFor="component" required error={errors.component?.message}>
@@ -26,13 +26,13 @@ export const BloodDetails_newRequest: React.FC<BloodDetailsSectionProps> = ({ re
           ))}
         </select>
       </Field>
-      <Field label={m.fields.qty} htmlFor="qty" required error={errors.qty?.message}>
+      <Field label={m.fields.qtyrequested} htmlFor="qtyrequested" required error={errors.qtyrequested?.message}>
         <div className="flex items-stretch gap-space-xs">
-          <button type="button" onClick={() => bump(-1)} disabled={qtyNum <= 1} aria-label={m.qty.decrease} className="w-11 h-11 rounded-lg bg-surface-container hover:bg-surface-container-high disabled:opacity-40">
+          <button type="button" onClick={() => bump(-1)} disabled={qtyrequestedNum <= 1} aria-label={m.qtyrequested.decrease} className="w-11 h-11 rounded-lg bg-surface-container hover:bg-surface-container-high disabled:opacity-40">
             <span className="material-symbols-outlined text-[20px]">remove</span>
           </button>
-          <input {...register('qty')} {...fieldA11y('qty', !!errors.qty)} className={`${inputCls} font-mono text-center text-title-md`} inputMode="numeric" maxLength={2} />
-          <button type="button" onClick={() => bump(1)} disabled={qtyNum >= MAX_QTY} aria-label={m.qty.increase} className="w-11 h-11 rounded-lg bg-surface-container hover:bg-surface-container-high disabled:opacity-40">
+          <input {...register('qtyrequested')} {...fieldA11y('qtyrequested', !!errors.qtyrequested)} className={`${inputCls} font-mono text-center text-title-md`} inputMode="numeric" maxLength={2} />
+          <button type="button" onClick={() => bump(1)} disabled={qtyrequestedNum >= MAX_QTY} aria-label={m.qtyrequested.increase} className="w-11 h-11 rounded-lg bg-surface-container hover:bg-surface-container-high disabled:opacity-40">
             <span className="material-symbols-outlined text-[20px]">add</span>
           </button>
         </div>

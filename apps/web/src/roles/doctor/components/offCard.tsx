@@ -46,7 +46,7 @@ export const OfferCard: React.FC<{
           <span className={`font-label-sm text-label-sm px-space-sm py-0.5 rounded-full ${statusTone(offer.status)}`}>{label}</span>
         </div>
         <p className="font-body-sm text-body-sm text-secondary">
-          <span className="font-mono">{offer.qtyOffered}</span> {c.units}
+          <span className="font-mono">{offer.qtyrequestedOffered}</span> {c.units}
           {offer.distanceKm != null && <> · <span className="font-mono">{offer.distanceKm}</span> km</>}
           {offer.etaMinutes != null && (
             <> · ~<span className="font-mono">{offer.etaMinutes}</span> min{offer.etaIsEstimate && ` (${m.estimate})`}</>

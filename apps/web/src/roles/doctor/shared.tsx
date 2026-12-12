@@ -198,8 +198,8 @@ export const RequestSummaryCard: React.FC<{ request: DoctorRequestDetail; action
       <StatusBadge status={r.status} />
     </div>
     <div className="grid sm:grid-cols-2 gap-space-md">
-      <ProgressBar label={c.progress.approved} value={r.qtyApproved ?? 0} max={r.units} />
-      <ProgressBar label={c.progress.received} value={r.qtyReceived ?? 0} max={r.units} />
+      <ProgressBar label={c.progress.approved} value={r.qtyrequestedApproved ?? 0} max={r.units} />
+      <ProgressBar label={c.progress.received} value={r.qtyrequestedReceived ?? 0} max={r.units} />
     </div>
     {actions && <div className="flex flex-wrap gap-space-sm">{actions}</div>}
   </div>

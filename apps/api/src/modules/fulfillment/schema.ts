@@ -13,7 +13,11 @@ export const paperVerificationSchema = z.object({
 });
 
 export const patientSampleSchema = z.object({
-  tubeType: z.enum(["EDTA"]),
+  tubeType: z
+    .string()
+    .trim()
+    .transform((value) => value.toUpperCase())
+    .pipe(z.enum(["EDTA"])),
   labelVerified: z.boolean(),
 });
 
@@ -23,18 +27,22 @@ export const typingSchema = z.object({
 });
 
 export const typingReviewSchema = z.object({
-  decision: z.enum(["confirmed", "rejected"]),
+  decision: z
+    .enum(["confirmed", "rejected", "confirm", "reject"])
+    .transform((value) => (value === "confirm" ? "confirmed" : value === "reject" ? "rejected" : value)),
   note: z.string().trim().max(1000).optional(),
 });
 
 export const crossmatchSchema = z.object({
-  patientSampleId: z.string().uuid(),
+  patientSampleId: z.string().uuid().optional(),
   method: z.string().trim().min(1).max(100),
   result: z.enum(["compatible", "incompatible", "inconclusive"]),
 });
 
 export const crossmatchReviewSchema = z.object({
-  decision: z.enum(["confirmed", "rejected"]),
+  decision: z
+    .enum(["confirmed", "rejected", "confirm", "reject"])
+    .transform((value) => (value === "confirm" ? "confirmed" : value === "reject" ? "rejected" : value)),
   note: z.string().trim().max(1000).optional(),
 });
 
