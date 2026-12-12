@@ -1,0 +1,170 @@
+.
+├── index.html
+├── messages
+│   ├── ar
+│   │   ├── assistant.json
+│   │   ├── awareness.json
+│   │   ├── footer.json
+│   │   ├── header.json
+│   │   ├── hero.json
+│   │   ├── index.ts
+│   │   ├── locator.json
+│   │   └── mockData.json
+│   └── en
+│       ├── admin.json
+│       ├── bank.json
+│       ├── components.json
+│       ├── doctor.json
+│       ├── errorBoundary.json
+│       ├── forbidden.json
+│       ├── home
+│       │   ├── awareness.json
+│       │   ├── footer.json
+│       │   ├── header.json
+│       │   ├── hero.json
+│       │   └── locator.json
+│       ├── index.ts
+│       ├── lab.json
+│       ├── login.json
+│       ├── notFound.json
+│       ├── nurse.json
+│       ├── physician.json
+│       └── shared.json
+├── package.json
+├── public
+│   ├── blood.svg
+│   ├── chatbot.svg
+│   ├── egypt.svg
+│   ├── favicon.ico
+│   ├── logo.svg
+│   ├── medical-caduceus-svgrepo-com.svg
+│   └── minstry.svg
+├── src
+│   ├── App.tsx
+│   ├── features
+│   │   ├── auth.tsx
+│   │   └── mockuser.ts
+│   ├── general
+│   │   ├── assistant
+│   │   │   ├── ActionCard.tsx
+│   │   │   ├── AssistantPanel.tsx
+│   │   │   ├── prefill.ts
+│   │   │   └── queryRunner.ts
+│   │   ├── components
+│   │   │   ├── clinical.tsx
+│   │   │   ├── DemoBanner.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   ├── form.tsx
+│   │   │   ├── Header.tsx
+│   │   │   ├── layout.tsx
+│   │   │   ├── PrintSheet.tsx
+│   │   │   ├── ProfileMenu.tsx
+│   │   │   ├── Reveal.tsx
+│   │   │   ├── StaffHeader.tsx
+│   │   │   ├── states.tsx
+│   │   │   ├── surface.tsx
+│   │   │   ├── ui.tsx
+│   │   │   ├── UsersManager.tsx
+│   │   │   └── widgets.tsx
+│   │   ├── constants
+│   │   │   ├── blood.ts
+│   │   │   └── roles.ts
+│   │   ├── hooks
+│   │   │   ├── useAuth.ts
+│   │   │   └── useRole.ts
+│   │   ├── routes
+│   │   │   ├── AppRoutes.tsx
+│   │   │   └── ProtectedRoute.tsx
+│   │   └── utils
+│   │       └── formatters.ts
+│   ├── index.css
+│   ├── lib
+│   │   ├── api
+│   │   │   ├── admin.ts
+│   │   │   ├── assistant.ts
+│   │   │   ├── bank.ts
+│   │   │   ├── client.ts
+│   │   │   ├── content.ts
+│   │   │   ├── donors.ts
+│   │   │   ├── identity.ts
+│   │   │   ├── index.ts
+│   │   │   ├── inventory.ts
+│   │   │   ├── lab.ts
+│   │   │   ├── policy.ts
+│   │   │   ├── redact.ts
+│   │   │   ├── requests.ts
+│   │   │   ├── transfers.ts
+│   │   │   └── types.ts
+│   │   └── apiErrors.ts
+│   ├── main.tsx
+│   ├── roles
+│   │   ├── blood-bank
+│   │   │   ├── BankFulfilment.tsx
+│   │   │   ├── BankInbox.tsx
+│   │   │   ├── BankInventory.tsx
+│   │   │   ├── BankOffers.tsx
+│   │   │   ├── BankPrint.tsx
+│   │   │   ├── hooks.ts
+│   │   │   └── shared.tsx
+│   │   ├── doctor
+│   │   │   ├── components
+│   │   │   │   ├── BloodDetails_newRequest.tsx
+│   │   │   │   ├── ExtraDetails_newRequest.tsx
+│   │   │   │   ├── Header.tsx
+│   │   │   │   ├── HoldCountdown.tsx
+│   │   │   │   ├── offCard.tsx
+│   │   │   │   ├── Patient_newRequest.tsx
+│   │   │   │   ├── PrintDoc.tsx
+│   │   │   │   ├── RecentRequests.tsx
+│   │   │   │   ├── Requester_newRequest.tsx
+│   │   │   │   ├── state.tsx
+│   │   │   │   └── unitRow.tsx
+│   │   │   ├── hooks
+│   │   │   │   ├── useCreateBloodRequest.ts
+│   │   │   │   └── usePatientLookup.ts
+│   │   │   ├── newRequest.schema.ts
+│   │   │   ├── pages
+│   │   │   │   ├── Home.tsx
+│   │   │   │   ├── Offers.tsx
+│   │   │   │   ├── Receipts.tsx
+│   │   │   │   └── Request.tsx
+│   │   │   └── shared.tsx
+│   │   ├── facility-admin
+│   │   │   └── FacilityUsers.tsx
+│   │   ├── lab
+│   │   │   ├── hooks.ts
+│   │   │   ├── LabCrossmatch.tsx
+│   │   │   ├── LabQueue.tsx
+│   │   │   ├── LabResults.tsx
+│   │   │   └── shared.tsx
+│   │   ├── nurse
+│   │   │   └── DonorIntake.tsx
+│   │   ├── physician
+│   │   │   ├── PhysicianDecisions.tsx
+│   │   │   └── UnitRelease.tsx
+│   │   ├── public
+│   │   │   ├── About.tsx
+│   │   │   ├── Home.tsx
+│   │   │   ├── Login.tsx
+│   │   │   ├── Notfound.tsx
+│   │   │   └── Privacy.tsx
+│   │   ├── staff
+│   │   │   └── StaffStatus.tsx
+│   │   └── system-admin
+│   │       ├── AdminDashboard.tsx
+│   │       ├── AdminLayout.tsx
+│   │       ├── AuditLogs.tsx
+│   │       ├── ContentReview.tsx
+│   │       ├── FacilityUsers.tsx
+│   │       ├── hooks.ts
+│   │       ├── Institutions.tsx
+│   │       ├── Policies.tsx
+│   │       └── SystemUsers.tsx
+│   ├── styles
+│   │   └── animations.css
+│   └── vite-env.d.ts
+├── tailwind.config.ts
+├── tsconfig.json
+└── vite.config.ts
+
+31 directories, 137 files

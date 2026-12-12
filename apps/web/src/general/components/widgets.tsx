@@ -2,7 +2,8 @@ import type { UnitStatus } from '../../lib/api';
 import React, { useEffect, useState } from 'react';
 import { Pill, type Tone } from './surface';
 import type { RequestPriority } from '../../lib/api';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/doctor.json';
+import enmessages from '../../../messages/en/bank.json';
 
 const PRIORITY: Record<RequestPriority, { tone: Tone; icon: string }> = {
   routine: { tone: 'neutral', icon: 'schedule' },
@@ -12,7 +13,7 @@ const PRIORITY: Record<RequestPriority, { tone: Tone; icon: string }> = {
 
 export const PriorityPill: React.FC<{ priority: RequestPriority }> = ({ priority }) => (
   <Pill tone={PRIORITY[priority].tone} icon={PRIORITY[priority].icon}>
-    {enMessages.Pages.Doctor.common.priority[priority]}
+    {enMessages.Doctor.common.priority[priority]}
   </Pill>
 );
 
@@ -62,5 +63,5 @@ const UNIT_TONE: Record<UnitStatus, Tone> = {
   InTransit: 'info', Received: 'success', Returned: 'warning', Recalled: 'danger', Expired: 'danger', Discarded: 'neutral',
 };
 export const UnitStatusPill: React.FC<{ status: UnitStatus }> = ({ status }) => (
-  <Pill tone={UNIT_TONE[status]}>{enMessages.Pages.Bank.unitStatus[status]}</Pill>
+  <Pill tone={UNIT_TONE[status]}>{enmessages.Bank.unitStatus[status]}</Pill>
 );

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import arMessages from '../../../messages/ar.json';
+import arMessages from '../../../messages/ar/header.json';
  
 const SECTIONS = ['centers-locator', 'health-awareness'] as const;
  

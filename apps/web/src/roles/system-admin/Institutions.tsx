@@ -11,10 +11,10 @@ import { formatDateTime } from '../../general/utils/formatters';
 import { identityApi, type AdminCenter, type AdminInstitution, type CenterLicense, type LicenseActivity } from '../../lib/api';
 import { AdminLayout } from './AdminLayout';
 import { useCenters, useInstitutions } from './hooks';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/admin.json';
 
-const m = enMessages.Pages.Admin.institutions;
-const cm = enMessages.Pages.Admin.common;
+const m = enMessages.Admin.institutions;
+const cm = enMessages.Admin.common;
 const e = m.errors;
 
 const GOVERNORATES = ['Cairo', 'Giza', 'Alexandria', 'Qalyubia', 'Port Said', 'Suez', 'Damietta', 'Dakahlia', 'Sharqia', 'Gharbia', 'Monufia', 'Kafr El Sheikh', 'Beheira', 'Ismailia', 'Fayoum', 'Beni Suef', 'Minya', 'Assiut', 'Sohag', 'Qena', 'Luxor', 'Aswan', 'Red Sea', 'New Valley', 'Matrouh', 'North Sinai', 'South Sinai'];

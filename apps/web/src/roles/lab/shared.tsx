@@ -5,9 +5,9 @@ import { PageContainer } from '../../general/components/states';
 import { Pill, SubNav, type Tone } from '../../general/components/surface';
 import { BLOOD_GROUPS } from '../../general/constants/blood';
 import type { BloodGroup, ResultStatus } from '../../lib/api';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/lab.json';
 
-const m = enMessages.Pages.Lab;
+const m = enMessages.Lab;
 
 export const testLabel = (code: string) => (m.tests as Record<string, string>)[code] ?? code;
 

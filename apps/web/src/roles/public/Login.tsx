@@ -3,7 +3,7 @@ import {Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '../../lib/api';
 import type { UserRole } from '../../features/auth';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/login.json';
 import { useAuth } from '../../general/hooks/useAuth';
 import { ROLE_DEFAULT_PATH } from '../../general/hooks/useRole';
 import type { LoginInput } from '../../lib/api/';

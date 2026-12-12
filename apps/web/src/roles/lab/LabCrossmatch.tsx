@@ -11,9 +11,9 @@ import { formatDateTime } from '../../general/utils/formatters';
 import { requestsApi, type BloodGroup, type LabCrossmatchItem, type LabTypingSample } from '../../lib/api';
 import { useLabAction, useLabCrossmatches, useLabTyping } from './hooks';
 import { GroupPicker, LabLayout } from './shared';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/lab.json';
 
-const m = enMessages.Pages.Lab;
+const m = enMessages.Lab;
 const c = m.crossmatch;
 const METHODS = ['immediate_spin', 'antiglobulin', 'electronic'] as const;
 

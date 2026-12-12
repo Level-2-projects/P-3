@@ -10,9 +10,9 @@ import { ErrorAlert } from './states';
 import { CENTER_ROLES, LICENSE_ROLES, ROLES, ROLE_META } from '../constants/roles';
 import { errorMessage } from '../../lib/apiErrors';
 import { adminApi, identityApi, type AdminUser, type JsonObject, type UserRole } from '../../lib/api';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/admin.json';
 
-const m = enMessages.Pages.Admin.users;
+const m = enMessages.Admin.users;
 const e = m.errors;
 const STATUS_TONE: Record<AdminUser['status'], Tone> = { active: 'success', suspended: 'neutral', locked: 'warning' };
 
@@ -88,7 +88,7 @@ const CreateUserModal: React.FC<{ open: boolean; onClose: () => void; scope: 'sy
       onClose={close}
       footer={
         <>
-          <button type="button" onClick={close} className={btnSecondary}>{enMessages.Pages.Admin.common.cancel}</button>
+          <button type="button" onClick={close} className={btnSecondary}>{enMessages.Admin.common.cancel}</button>
           <button type="submit" form="create-user" disabled={create.isPending} className={btnPrimary}>
             {create.isPending ? m.form.submitting : m.form.submit}
           </button>
@@ -212,7 +212,7 @@ export const UsersManager: React.FC<{ scope: 'system' | 'institution' }> = ({ sc
         </div>
 
         {isError ? (
-          <div className="p-space-lg pt-0"><ErrorAlert message={errorMessage(error)} retryLabel={enMessages.Pages.Admin.common.retry} onRetry={() => void refetch()} /></div>
+          <div className="p-space-lg pt-0"><ErrorAlert message={errorMessage(error)} retryLabel={enMessages.Admin.common.retry} onRetry={() => void refetch()} /></div>
         ) : (
           <DataTable
             loading={isLoading}
@@ -272,7 +272,7 @@ export const UsersManager: React.FC<{ scope: 'system' | 'institution' }> = ({ sc
         title={suspending ? m.confirm.suspendTitle : m.confirm.activateTitle}
         body={suspending ? m.confirm.suspendBody : m.confirm.activateBody}
         confirmLabel={suspending ? m.confirm.suspendBtn : m.confirm.activateBtn}
-        cancelLabel={enMessages.Pages.Admin.common.cancel}
+        cancelLabel={enMessages.Admin.common.cancel}
         busy={toggle.isPending}
         error={toggle.isError ? errorMessage(toggle.error) : null}
         onConfirm={() => target && toggle.mutate(target)}

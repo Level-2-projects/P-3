@@ -8,9 +8,9 @@ import { errorMessage } from '../../lib/apiErrors';
 import type { LabUnit } from '../../lib/api';
 import { awaitingReview, pendingOrders, useLabCrossmatches, useLabTyping, useLabUnits } from './hooks';
 import { LabLayout } from './shared';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/lab.json';
 
-const m = enMessages.Pages.Lab;
+const m = enMessages.Lab;
 const q = m.queue;
 
 const QueueRow: React.FC<{ to: string; unit: LabUnit; meta: string }> = ({ to, unit, meta }) => (

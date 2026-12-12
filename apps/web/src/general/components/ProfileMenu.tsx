@@ -4,9 +4,9 @@ import { useAuth } from '../hooks/useAuth';
 import { useRole } from '../hooks/useRole';
 import { ROLE_META } from '../constants/roles';
 import { Avatar, Pill } from './surface';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/shared.json';
 
-const m = enMessages.Pages.Shared.profile;
+const m = enMessages.Shared.profile;
 
 const InfoRow: React.FC<{ icon: string; label: string; value?: string | null }> = ({ icon, label, value }) =>
   value ? (

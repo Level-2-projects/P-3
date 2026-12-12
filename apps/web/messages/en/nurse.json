@@ -1,0 +1,86 @@
+{"Nurse": {
+      "intake": {
+        "title": "Donor intake",
+        "subtitle": "Identify the donor, record consent and the pre-donation checks. The physician decides next.",
+        "steps": {
+          "identify": "Donor",
+          "consent": "Consent",
+          "assessment": "Checks",
+          "done": "Sent"
+        },
+        "identify": {
+          "title": "Donor",
+          "nationalId": "National ID",
+          "nationalIdHint": "14 digits.",
+          "fullName": "Full name (four parts)",
+          "address": "Address",
+          "phone": "Mobile number",
+          "birthDate": "Date of birth",
+          "sex": "Sex",
+          "sexSelect": "Select",
+          "sexOptions": {
+            "male": "Male",
+            "female": "Female"
+          },
+          "lookup": {
+            "searching": "Looking up donor…",
+            "known": "Known donor.",
+            "new": "New donor. Enter the details.",
+            "failed": "Could not check this donor.",
+            "again": "Check again"
+          },
+          "lastDonation": "Last donation",
+          "never": "None on record",
+          "deferred": "This donor is deferred until",
+          "start": "Start visit",
+          "register": "Register and start visit",
+          "working": "Working…",
+          "errors": {
+            "nationalId": "Enter a 14-digit national ID.",
+            "fullName": "Enter the full four-part name.",
+            "address": "Enter the address.",
+            "phone": "Enter an 11-digit mobile number.",
+            "birthDate": "Enter the date of birth.",
+            "sex": "Select the sex."
+          }
+        },
+        "consent": {
+          "title": "Consent",
+          "hint": "Read each statement to the donor. All three are required.",
+          "items": {
+            "donation": "The donor agrees to donate blood.",
+            "testing": "The donor agrees to the required infection tests.",
+            "data": "The donor agrees to the storage and use of their data."
+          },
+          "submit": "Save consent",
+          "submitting": "Saving…"
+        },
+        "assessment": {
+          "title": "Pre-donation checks",
+          "hint": "Measure and enter the values. The physician reviews them.",
+          "fields": {
+            "weight": "Weight (kg)",
+            "hb": "Hemoglobin (g/dL)",
+            "systolic": "Systolic pressure (mmHg)",
+            "diastolic": "Diastolic pressure (mmHg)",
+            "pulse": "Pulse (bpm)",
+            "temperature": "Temperature (°C)"
+          },
+          "submit": "Send to physician",
+          "submitting": "Sending…",
+          "errors": {
+            "weight": "Weight must be between 20 and 250 kg.",
+            "hb": "Hemoglobin must be between 5 and 25 g/dL.",
+            "systolic": "Systolic must be between 60 and 260.",
+            "diastolic": "Diastolic must be between 30 and 160.",
+            "pulse": "Pulse must be between 30 and 220.",
+            "temperature": "Temperature must be between 30 and 43."
+          }
+        },
+        "done": {
+          "title": "Sent to the physician",
+          "body": "The visit is waiting for the physician's decision.",
+          "next": "Next donor"
+        }
+      }
+    }}

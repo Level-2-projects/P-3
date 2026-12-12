@@ -11,9 +11,9 @@ import {
   countOf, useBankAction, useBankOffers, useExpiredUnits, useExpiringUnits, useInbox,
 } from './hooks';
 import { BankLayout, DaysLeft, nextStep } from './shared';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/bank.json';
 
-const m = enMessages.Pages.Bank;
+const m = enMessages.Bank;
 const r8 = m.respond;
 type Mode = 'accept' | 'partial' | 'decline';
 const EXPIRY_WINDOW = 7;

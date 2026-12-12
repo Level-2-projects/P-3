@@ -8,9 +8,9 @@ import { errorMessage } from '../../lib/apiErrors';
 import type { BankOffer, OfferStatus } from '../../lib/api';
 import { useBankOffers } from './hooks';
 import { BankLayout } from './shared';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/bank.json';
 
-const m = enMessages.Pages.Bank;
+const m = enMessages.Bank;
 const o8 = m.offers;
 const ACTIVE: OfferStatus[] = ['approved', 'sample_accepted', 'matched', 'issued', 'dispatched'];
 const CLOSED: OfferStatus[] = ['declined', 'expired', 'failed', 'released', 'returned', 'received'];

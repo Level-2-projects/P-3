@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { btnPrimary } from '../components/form';
 import type { AssistantCard } from '../../lib/api';
-import arMessages from '../../../messages/ar.json';
+import arMessages from '../../../messages/ar/assistant.json';
 
 /** Screen keys the bot may name. Never a URL. */
 const SCREEN_ROUTES: Record<string, string> = {

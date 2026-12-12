@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import { ProtectedRoute } from './ProtectedRoute';
-import { PrintDocument } from '../../roles/doctor/PrintDoc';
+import { PrintDocument } from '../../roles/doctor/components/PrintDoc';
 import { ProfileMenu } from '../components/ProfileMenu';
 // Public
 import { Home } from '../../roles/public/Home';
@@ -11,10 +11,10 @@ import { Privacy } from '../../roles/public/Privacy'
 
 // Doctor
 
-import { SenderHome } from '../../roles/doctor/SenderHome';
-import { NewRequest } from '../../roles/doctor/NewRequest';
-import { RequestOffers } from '../../roles/doctor/RequestOffers';
-import { DoctorReceipts } from '../../roles/doctor/DoctorReceipts';
+import { SenderHome } from '../../roles/doctor/pages/Home';
+import { NewRequest } from '../../roles/doctor/pages/Request';
+import { RequestOffers } from '../../roles/doctor/pages/Offers';
+import { DoctorReceipts } from '../../roles/doctor/pages/Receipts';
 
 // Blood Bank
 import { BankInbox } from '../../roles/blood-bank/BankInbox';
@@ -29,14 +29,14 @@ import { LabResults } from '../../roles/lab/LabResults';
 import { LabCrossmatch } from '../../roles/lab/LabCrossmatch';
 
 // Nurse
-import { DonorIntake } from '../../roles/nurse/DonorIntake';
+import { DonorIntake } from '../../roles/nurse/pages/DonorIntake';
 
 // Physician
-import { PhysicianDecisions } from '../../roles/physician/PhysicianDecisions';
-import { UnitRelease } from '../../roles/physician/UnitRelease';
+import { PhysicianDecisions } from '../../roles/physician/pages/Decisions';
+import { UnitRelease } from '../../roles/physician/pages/UnitRelease';
 
 // Facility Admin
-import { FacilityUsers } from '../../roles/facility-admin/FacilityUsers';
+import { FacilityUsers } from '../../roles/facility-admin/pages/FacilityUsers';
 
 // System Admin
 import { AdminDashboard } from '../../roles/system-admin/AdminDashboard';

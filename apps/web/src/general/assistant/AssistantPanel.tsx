@@ -10,7 +10,7 @@ import {
   type AssistantRole,
 } from '../../lib/api';
 import { Pill } from '../components/surface';
-import arMessages from '../../../messages/ar.json';
+import arMessages from '../../../messages/ar/assistant.json';
 import { ActionCard } from './ActionCard';
 import { queryErrorMessage, runQuery, type QueryResult } from './queryRunner';
 

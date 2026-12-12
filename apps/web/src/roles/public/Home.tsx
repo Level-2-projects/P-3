@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getCenters, getPublishedArticles } from '../../lib/api';
-import arMessages from '../../../messages/ar.json';
+import { hero } from '../../../messages/ar/hero.json';
+import { awareness } from '../../../messages/ar/awareness.json';
+import { locator } from '../../../messages/ar/locator.json';
 import { Header } from '../../general/components/Header';
 import { Footer } from '../../general/components/Footer';
 import { Reveal } from '../../general/components/Reveal';
@@ -16,7 +18,7 @@ const markerPosition = (lat: number, lng: number) => ({
 });
 
 export const Home: React.FC = () => {
-  const { hero, locator, awareness } = arMessages;
+
 
   const [selectedGov, setSelectedGov] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -58,7 +60,9 @@ export const Home: React.FC = () => {
     });
     setMarkerPos(markerPosition(lat, lng));
   };
-
+  const GOVERNORATES = Object.entries(locator.governorates).filter(
+    ([key]) => key !== 'all',
+  );
   return (
     <div
       dir="rtl"
@@ -181,9 +185,32 @@ export const Home: React.FC = () => {
                       className="w-full bg-surface-container-lowest text-on-surface font-label-lg text-label-lg py-2.5 px-space-md pr-10 rounded-xl shadow-sm border border-outline-variant/40 appearance-none cursor-pointer transition-all hover:border-primary/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary"
                     >
                       <option value="all">{locator.governorates.all}</option>
-                      <option value="alex">{locator.governorates.alex}</option>
+                      <option value="alexandria">{locator.governorates.alexandria}</option>
                       <option value="cairo">{locator.governorates.cairo}</option>
                       <option value="giza">{locator.governorates.giza}</option>
+                      <option value="aswan">{locator.governorates.aswan}</option>
+                      <option value="qena">{locator.governorates.qena}</option>
+                      <option value="luxor">{locator.governorates.luxor}</option>
+                      <option value="sohag">{locator.governorates.sohag}</option>
+                      <option value="beheira">{locator.governorates.beheira}</option>
+                      <option value="north_sinai">{locator.governorates.north_sinai}</option>
+                      <option value="south_sinai">{locator.governorates.south_sinai}</option>
+                      <option value="suez">{locator.governorates.suez}</option>
+                      <option value="ismailia">{locator.governorates.ismailia}</option>
+                      <option value="port_said">{locator.governorates.port_said}</option>
+                      <option value="damietta">{locator.governorates.damietta}</option>
+                      <option value="new_valley">{locator.governorates.new_valley}</option>
+                      <option value="kafr_el_sheikh">{locator.governorates.kafr_el_sheikh}</option>
+                      <option value="sharqia">{locator.governorates.sharqia}</option>
+                      <option value="gharbia">{locator.governorates.gharbia}</option>
+                      <option value="matrouh">{locator.governorates.matrouh}</option>
+                      <option value="asyut">{locator.governorates.asyut}</option>
+                      <option value="minya">{locator.governorates.minya}</option>
+                      <option value="beni_suef">{locator.governorates.beni_suef}</option>
+                      <option value="faiyum">{locator.governorates.faiyum}</option>
+                      <option value="monufia">{locator.governorates.monufia}</option>
+                      <option value="qalyubia">{locator.governorates.qalyubia}</option>
+                      <option value="red_sea">{locator.governorates.red_sea}</option>
                     </select>
                     <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-primary">
                       <span className="material-symbols-outlined text-[20px]">location_city</span>

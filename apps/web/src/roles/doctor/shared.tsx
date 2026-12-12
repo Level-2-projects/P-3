@@ -12,9 +12,9 @@ import {
   type PaginatedResponse,
   type RequestStatus,
 } from '../../lib/api';
-import enMessages from '../../../messages/en.json';
+import enMessages from '../../../messages/en/doctor.json';
 
-const c = enMessages.Pages.Doctor.common;
+const c = enMessages.Doctor.common;
 
 export const ACTIVE_STATUSES: readonly RequestStatus[] = ['Open', 'Covered', 'InFulfilment'];
 export const RECEIVING_STATUSES: readonly RequestStatus[] = [
