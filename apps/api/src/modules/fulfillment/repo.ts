@@ -209,23 +209,41 @@ export async function listOffers(
     }
   }
 
-  const unitsByOffer = new Map<string, Array<{
-    id: string;
-    unitNumber: string;
-    bloodGroup: string;
-    expiryAt: string;
-    reservationId: string;
-    crossmatch: {
+const unitsByOffer = new Map<
+    string,
+    Array<{
       id: string;
-      result: "compatible" | "incompatible";
-      reviewed: boolean;
-    } | null;
-    transferStatus: "dispatched" | "received" | "returned" | undefined;
-  }>>();
+      unitNumber: string;
+      bloodGroup: string;
+      expiryAt: string;
+      reservationId: string;
+      crossmatch: {
+        id: string;
+        result: "compatible" | "incompatible";
+        reviewed: boolean;
+      } | null;
+      transferStatus: "dispatched" | "received" | "returned" | undefined;
+    }>
+  >();
 
   for (const reservation of reservations) {
-    const bloodGroup = `${reservation.abo ?? ""}${reservation.rh === "positive" ? "+" : reservation.rh === "negative" ? "-" : ""}`;
+    const bloodGroup = `${reservation.abo ?? ""}${
+      reservation.rh === "positive"
+        ? "+"
+        : reservation.rh === "negative"
+          ? "-"
+          : ""
+    }`;
     const xm = crossmatchByReservation.get(reservation.itemId);
+    const transferStatus: "dispatched" | "received" | "returned" | undefined =
+      reservation.status === "in_transit"
+        ? "dispatched"
+        : reservation.status === "received"
+          ? "received"
+          : reservation.status === "returned"
+            ? "returned"
+            : undefined;
+
     const mapped = {
       id: reservation.unitId,
       unitNumber: reservation.unitNumber,
@@ -235,24 +253,19 @@ export async function listOffers(
       crossmatch: xm
         ? {
             id: xm.id,
-            result: (xm.result === "incompatible" ? "incompatible" : "compatible") as "compatible" | "incompatible",
+            result: (xm.result === "incompatible"
+              ? "incompatible"
+              : "compatible") as "compatible" | "incompatible",
             reviewed: xm.reviewDecision === "confirmed" && Boolean(xm.reviewedAt),
           }
         : null,
-      transferStatus:
-        reservation.status === "in_transit"
-          ? "dispatched"
-          : reservation.status === "received"
-            ? "received"
-            : reservation.status === "returned"
-              ? "returned"
-              : undefined,
+      transferStatus,
     };
+
     const list = unitsByOffer.get(reservation.offerId) ?? [];
     list.push(mapped);
     unitsByOffer.set(reservation.offerId, list);
   }
-
   const items = page.map((row) => {
     const sample = latestSampleByOffer.get(row.offerId);
     const sampleStatus = sample?.status === "typing_pending_review"

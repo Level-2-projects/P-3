@@ -41,6 +41,7 @@ const MapFlyTo: React.FC<{ lat?: number; lng?: number }> = ({ lat, lng }) => {
 
   useEffect(() => {
     if (typeof lat === 'number' && typeof lng === 'number') {
+      map.invalidateSize();
       map.flyTo([lat, lng], 15, { duration: 1.1 });
     }
   }, [lat, lng, map]);
@@ -143,13 +144,6 @@ export const Home: React.FC = () => {
             <div className="relative max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-lg">
                 <div className="flex flex-col gap-space-sm max-w-3xl">
-                  <div
-                    style={delay(0)}
-                    className="anim-rise inline-flex items-center gap-space-xs px-space-md py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant w-fit shadow-sm"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">verified</span>
-                    <span className="font-label-lg text-label-lg">{hero.badge}</span>
-                  </div>
                   <h1
                     style={delay(120)}
                     className="anim-rise font-headline-xl text-headline-xl text-on-surface tracking-tight"
@@ -360,7 +354,7 @@ export const Home: React.FC = () => {
                 </div>
 
                 {/* Leaflet Map (7 cols) */}
-                <Reveal variant="right" delay={100} className="lg:col-span-7">
+                <div className="lg:col-span-7">
                   <div className="bg-surface-container-lowest rounded-xl shadow-sm p-3 flex flex-col gap-3 min-h-[520px] lg:h-[720px] relative overflow-hidden">
                     <div className="flex items-center justify-between gap-space-sm z-10 bg-surface-container-lowest/90 backdrop-blur-md p-space-sm rounded-lg shadow-sm transition-shadow focus-within:shadow-md focus-within:ring-2 focus-within:ring-primary/40">
                       <div className="flex items-center gap-2 flex-1">
@@ -379,7 +373,7 @@ export const Home: React.FC = () => {
 
                     <div
                       ref={mapRef}
-                      className="relative flex-1 w-full min-h-[420px] rounded-lg overflow-hidden bg-slate-100 z-0"
+                      className="relative w-full h-[420px] lg:h-[636px] rounded-lg overflow-hidden bg-slate-100 z-0"
                     >
                       <MapContainer
                         center={
@@ -390,6 +384,11 @@ export const Home: React.FC = () => {
                         zoom={typeof activeLat === 'number' ? 15 : 6}
                         scrollWheelZoom={true}
                         className="w-full h-full z-0"
+                        whenReady={() => {
+                          window.setTimeout(() => {
+                            window.dispatchEvent(new Event('resize'));
+                          }, 50);
+                        }}
                       >
                         <TileLayer
                           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -400,6 +399,7 @@ export const Home: React.FC = () => {
                           <Marker
                             key={center.id}
                             position={[center.lat, center.lng]}
+                            icon={defaultMarkerIcon}
                             eventHandlers={{
                               click: () => handleFocusOnMap(center),
                             }}
@@ -423,7 +423,7 @@ export const Home: React.FC = () => {
                       </MapContainer>
                     </div>
                   </div>
-                </Reveal>
+                </div>
               </div>
             </div>
           </section>

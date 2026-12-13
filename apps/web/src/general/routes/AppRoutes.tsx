@@ -9,7 +9,7 @@ import { Login } from '../../roles/public/Login';
 import { Notfound } from '../../roles/public/Notfound';
 import { Privacy } from '../../roles/public/Privacy'
 import { Forbidden } from '../../roles/public/Forbidden';
-
+import { Articles } from '../../roles/public/Articles';
 
 // Doctor
 
@@ -73,7 +73,7 @@ export const AppRoutes: React.FC = () => {
       <Route path="/login" element={<Login />} />
       <Route path="privacy-policy" element={<Privacy />} />
       <Route path="/forbidden" element={<Forbidden />} />
-
+      <Route path="/articles" element={<Articles />} />
       <Route element={<StaffLayout />}>
         <Route path="/doctor" element={<ProtectedRoute allowedRoles={['treating_doctor']} />}>
           <Route path="print/:type/:id" element={<PrintDocument />} />
