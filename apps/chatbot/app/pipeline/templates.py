@@ -26,8 +26,9 @@ PRIORITY_LABELS = OPTIONS["priorities"]
 DEFAULT_COMPONENT = OPTIONS["default_component"]  
 DEFAULT_PRIORITY = OPTIONS["default_priority"]
 
-def group_label(abo:str , rh:str)-> str:
-    return f"{abo} {'موجب'if rh == "POSITIVE" else 'سالب'} ({abo}{rh})"
+def group_label(abo: str, rh: str) -> str:
+    sign = "موجب" if rh in ("+", "POSITIVE", "positive") else "سالب"
+    return f"{abo} {sign} ({abo}{rh})"
 
 def component_label(setting , code:str)-> str:
     return setting.components.get(code, code)
