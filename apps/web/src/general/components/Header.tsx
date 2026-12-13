@@ -89,18 +89,7 @@ export const Header: React.FC = () => {
                             {header.navArticles}
                         </a>
                     </nav>
- 
                     <div className="flex items-center gap-4">
-                        {/* يظهر فقط في بيئة التطوير المحلية ويختفي في الإنتاج */}
-                        {import.meta.env.DEV && (
-                            <Link
-                                to="/login"
-                                className="text-xs font-bold text-secondary hover:text-primary transition-colors px-3 py-2 rounded-lg bg-surface-container-low border border-dashed border-outline-variant"
-                            >
-                                {header.devStaffLink}
-                            </Link>
-                        )}
- 
                         <img
                             src="/logo.svg"
                             alt={header.systemLogoAlt}
