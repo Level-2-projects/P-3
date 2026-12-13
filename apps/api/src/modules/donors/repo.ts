@@ -181,9 +181,9 @@ function evaluateRules(
           code: parameter.code,
           status:
             input.systolic >= systolic.min &&
-            input.systolic <= systolic.max &&
-            input.diastolic >= diastolic.min &&
-            input.diastolic <= diastolic.max
+              input.systolic <= systolic.max &&
+              input.diastolic >= diastolic.min &&
+              input.diastolic <= diastolic.max
               ? "passed"
               : "failed",
         });
@@ -202,6 +202,8 @@ async function assertCollectionCenter(
   centerId: string,
   now: Date,
 ): Promise<void> {
+  const nowIso = now.toISOString();
+
   const [center] = await executor
     .select({ id: bloodCenters.id })
     .from(bloodCenters)
@@ -214,8 +216,8 @@ async function assertCollectionCenter(
           SELECT 1 FROM center_licenses
           WHERE center_licenses.center_id = ${bloodCenters.id}
             AND center_licenses.activity = 'collect'
-            AND center_licenses.valid_from <= ${now}
-            AND center_licenses.valid_to >= ${now}
+            AND center_licenses.valid_from <= ${nowIso}
+            AND center_licenses.valid_to >= ${nowIso}
         )`,
       ),
     )
@@ -779,7 +781,7 @@ export async function recordDonation(input: {
         parameter.verificationStatus === "verified" &&
         (parameter.appliesTo === "whole_blood" ||
           parameter.appliesTo ===
-            `whole_blood:${input.data.anticoagulantSolution ?? ""}`),
+          `whole_blood:${input.data.anticoagulantSolution ?? ""}`),
     );
     if (typeof shelfLife?.value !== "number" || shelfLife.value < 1) {
       throw new DonorError("SHELF_LIFE_POLICY_NOT_CONFIGURED");
@@ -830,8 +832,8 @@ export async function recordDonation(input: {
       typeof intervalRule.value === "number" &&
       registry.lastDonationAt &&
       registry.lastDonationAt.getTime() +
-        intervalRule.value * 24 * 60 * 60 * 1000 >
-        now.getTime()
+      intervalRule.value * 24 * 60 * 60 * 1000 >
+      now.getTime()
     ) {
       throw new DonorError("DONOR_INTERVAL_NOT_MET");
     }

@@ -11,7 +11,11 @@ export const labResultSchema = z.object({
 });
 
 export const labResultReviewSchema = z.object({
-  decision: z.enum(["confirmed", "rejected"]),
+  decision: z
+    .enum(["confirmed", "rejected", "confirm", "reject"])
+    .transform((value) =>
+      value === "confirm" ? "confirmed" : value === "reject" ? "rejected" : value,
+    ),
   note: z.string().trim().max(1000).optional(),
 });
 

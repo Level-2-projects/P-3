@@ -1,5 +1,6 @@
+import crypto from "node:crypto";
 import cors from "cors";
-import express from "express";
+import express, { type ErrorRequestHandler } from "express";
 import auditRoutes from "./modules/audit/routes.js";
 import donorsRoutes from "./modules/donors/routes.js";
 import fulfillmentRoutes from "./modules/fulfillment/routes.js";
@@ -20,7 +21,7 @@ export const app = express();
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: "[REDACTED - internal address]",
     credentials: true,
     allowedHeaders: [
       "Content-Type",
@@ -44,3 +45,39 @@ app.use("/api/v1", requireAuth, donorsRoutes);
 app.use("/api/v1", requireAuth, inventoryRoutes);
 app.use("/api/v1", requireAuth, labRoutes);
 app.use("/api/v1", requireAuth, transfersRoutes);
+
+app.use("/api/v1", (_request, response) => {
+  response.status(404).json({
+    error: { code: "NOT_FOUND", message: "Endpoint not found" },
+  });
+});
+
+const errorHandler: ErrorRequestHandler = (error, request, response, next) => {
+  if (response.headersSent) {
+    next(error);
+    return;
+  }
+  const suppliedId = request.header("x-request-id") ?? "";
+  const requestId = /^[A-Za-z0-9_-]{1,100}$/.test(suppliedId)
+    ? suppliedId
+    : crypto.randomUUID();
+  const status =
+    Number.isInteger(error?.status) && error.status >= 400 && error.status < 500
+      ? error.status
+      : 500;
+  const candidateCode = error?.cause?.code ?? error?.code;
+  const causeCode =
+    typeof candidateCode === "string" && /^[A-Z0-9_]{1,40}$/.test(candidateCode)
+      ? candidateCode
+      : undefined;
+
+  console.error({ requestId, status, causeCode });
+  response.setHeader("X-Request-Id", requestId);
+  response.status(status).json({
+    error: {
+      code: status === 500 ? "INTERNAL_ERROR" : "INVALID_REQUEST",
+      message: status === 500 ? "Internal server error" : "Invalid request",
+      request_id: requestId,
+    },
+  });
+};

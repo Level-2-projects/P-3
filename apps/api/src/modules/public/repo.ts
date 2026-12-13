@@ -18,6 +18,35 @@ import {
 } from "../../core/db/schema/index.js";
 import type { PublicCenterQuery } from "./schema.js";
 
+const governorateNames: Record<string, string> = {
+  alexandria: "الإسكندرية",
+  cairo: "القاهرة",
+  giza: "الجيزة",
+  aswan: "أسوان",
+  qena: "قنا",
+  luxor: "الأقصر",
+  sohag: "سوهاج",
+  beheira: "البحيرة",
+  north_sinai: "شمال سيناء",
+  south_sinai: "جنوب سيناء",
+  suez: "السويس",
+  ismailia: "الإسماعيلية",
+  port_said: "بورسعيد",
+  damietta: "دمياط",
+  new_valley: "الوادي الجديد",
+  kafr_el_sheikh: "كفر الشيخ",
+  sharqia: "الشرقية",
+  gharbia: "الغربية",
+  matrouh: "مطروح",
+  asyut: "أسيوط",
+  minya: "المنيا",
+  beni_suef: "بني سويف",
+  faiyum: "الفيوم",
+  monufia: "المنوفية",
+  qalyubia: "القليوبية",
+  red_sea: "البحر الأحمر",
+};
+
 export async function listPublicCenters(filters: PublicCenterQuery) {
   const now = new Date();
   const conditions = [
@@ -41,7 +70,17 @@ export async function listPublicCenters(filters: PublicCenterQuery) {
   ];
 
   if (filters.governorate) {
-    conditions.push(ilike(institutions.governorate, `%${filters.governorate}%`));
+    const governorate = filters.governorate.trim();
+    const code = governorate.toLowerCase();
+    const arabicName = governorateNames[code];
+    conditions.push(
+      or(
+        ilike(institutions.governorate, `%${governorate}%`),
+        ...(arabicName
+          ? [ilike(institutions.governorate, `%${arabicName}%`)]
+          : []),
+      )!,
+    );
   }
   if (filters.search) {
     const searchTerm = `%${filters.search}%`;

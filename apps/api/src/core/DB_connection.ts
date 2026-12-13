@@ -1,4 +1,3 @@
-//for DB connection ;)
 import "dotenv/config";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -10,8 +9,12 @@ if (!databaseUrl) {
 }
 
 export const sql = postgres(databaseUrl, {
-  max: 10, 
-  prepare: false, 
+  max: 10,
+  prepare: false,
 });
 
-export const db = drizzle(sql); 
+export const db = drizzle(sql);
+
+// Keep encoded values unchanged; serialize raw timestamp Date parameters.
+sql.options.serializers[1184] = (value) =>
+  value instanceof Date ? value.toISOString() : value;
