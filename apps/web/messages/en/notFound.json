@@ -1,7 +1,9 @@
 {
-    "Notfound": {
-      "error": "Error 404",
-      "type": "Page not found",
-      "backHome": "Home"
-    }
+  "Notfound": {
+    "error": "Error 404",
+    "type": "Page not found",
+    "description": "The page you are looking for does not exist or was moved. Check the address, or go back to a page you know.",
+    "backHome": "Home",
+    "goBack": "Go back"
+  }
 }

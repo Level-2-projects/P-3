@@ -8,6 +8,8 @@ import { About } from '../../roles/public/About';
 import { Login } from '../../roles/public/Login';
 import { Notfound } from '../../roles/public/Notfound';
 import { Privacy } from '../../roles/public/Privacy'
+import { Forbidden } from '../../roles/public/Forbidden';
+
 
 // Doctor
 
@@ -70,11 +72,12 @@ export const AppRoutes: React.FC = () => {
       <Route path="/about" element={<About />} />
       <Route path="/login" element={<Login />} />
       <Route path="privacy-policy" element={<Privacy />} />
+      <Route path="/forbidden" element={<Forbidden />} />
 
       <Route element={<StaffLayout />}>
         <Route path="/doctor" element={<ProtectedRoute allowedRoles={['treating_doctor']} />}>
           <Route path="print/:type/:id" element={<PrintDocument />} />
-          <Route index element={<Navigate to="home" replace />} />
+          <Route index element={<Navigate to="/forbidden" replace />} />
           <Route path="home" element={<SenderHome />} />
           <Route path="new-request" element={<NewRequest />} />
           <Route path="offers" element={<RequestOffers />} />
@@ -83,7 +86,7 @@ export const AppRoutes: React.FC = () => {
 
         {/* Blood Bank */}
         <Route path="/blood-bank" element={<ProtectedRoute allowedRoles={['blood_bank_manager']} />}>
-          <Route index element={<Navigate to="inbox" replace />} />
+          <Route index element={<Navigate to="/forbidden" replace />} />
           <Route path="inbox" element={<BankInbox />} />
           <Route path="offers" element={<BankOffers />} />
           <Route path="fulfilment" element={<BankFulfilment />} />
@@ -93,7 +96,7 @@ export const AppRoutes: React.FC = () => {
 
         {/* Lab */}
         <Route path="/lab" element={<ProtectedRoute allowedRoles={['lab_tech']} />}>
-          <Route index element={<Navigate to="queue" replace />} />
+          <Route index element={<Navigate to="/forbidden" replace />} />
           <Route path="queue" element={<LabQueue />} />
           <Route path="results" element={<LabResults />} />
           <Route path="crossmatch" element={<LabCrossmatch />} />
@@ -101,26 +104,26 @@ export const AppRoutes: React.FC = () => {
 
         {/* Nurse */}
         <Route path="/nurse" element={<ProtectedRoute allowedRoles={['reception_nurse']} />}>
-          <Route index element={<Navigate to="intake" replace />} />
+          <Route index element={<Navigate to="/forbidden" replace />} />
           <Route path="intake" element={<DonorIntake />} />
         </Route>
 
         {/* Physician */}
         <Route path="/physician" element={<ProtectedRoute allowedRoles={['center_physician']} />}>
-          <Route index element={<Navigate to="decisions" replace />} />
+          <Route index element={<Navigate to="/forbidden" replace />} />
           <Route path="decisions" element={<PhysicianDecisions />} />
           <Route path="release" element={<UnitRelease />} />
         </Route>
 
         {/* Facility Admin */}
         <Route path="/facility-admin" element={<ProtectedRoute allowedRoles={['facility_admin']} />}>
-          <Route index element={<Navigate to="users" replace />} />
+          <Route index element={<Navigate to="/forbidden" replace />} />
           <Route path="users" element={<FacilityUsers />} />
         </Route>
 
         {/* System Admin */}
         <Route path="/system-admin" element={<ProtectedRoute allowedRoles={['system_admin']} />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route index element={<Navigate to="/forbidden" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="institutions" element={<Institutions />} />
           <Route path="content-review" element={<ContentReview />} />

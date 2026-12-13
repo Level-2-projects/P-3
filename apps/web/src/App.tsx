@@ -4,6 +4,7 @@ import { AuthProvider } from './features/auth';
 import { AssistantPanel } from './general/assistant/AssistantPanel';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { isApiError} from './lib/api';
+import { ErrorBoundary } from './general/components/ErrorBoundary';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -16,14 +17,16 @@ const queryClient = new QueryClient({
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-          <AssistantPanel />
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <AppRoutes />
+            <AssistantPanel />
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 

@@ -39,16 +39,15 @@ export const identityApi = {
     }
   },
 
-  async me(signal?: AbortSignal): Promise<SessionUser> {
-    const res = await apiRequest<SessionUser & { csrfToken?: string }>('/me', {
+async me(signal?: AbortSignal): Promise<SessionUser> {
+    const res = await apiRequest<{ user: SessionUser; csrfToken?: string }>('/me', {
       signal,
       skipUnauthorizedHandler: true,
     });
-    const { csrfToken: token, ...user } = res;
-    if (token) setCsrfToken(token);
-    return user;
+    if (res.csrfToken) setCsrfToken(res.csrfToken);
+    return res.user;
   },
-
+  
   createInstitution: <T = unknown>(body: JsonObject, opts?: MutationOptions) =>
     action<T>('/institutions', body, opts),
 
