@@ -79,7 +79,20 @@ async function assertOfferCenter(tx: Tx, offerId: string, centerId: string) {
   if (!offer) throw new FulfillmentError("OFFER_NOT_FOUND");
   return offer;
 }
+type TransferStatus = "dispatched" | "received" | "returned";
 
+function toTransferStatus(status: string | null | undefined): TransferStatus | undefined {
+  switch (status) {
+    case "in_transit":
+      return "dispatched";
+    case "received":
+      return "received";
+    case "returned":
+      return "returned";
+    default:
+      return undefined;
+  }
+}
 export async function listOffers(
   actor: User,
   query: OfferListQuery,

@@ -37,7 +37,33 @@ function invalidInput(response: Response, message: string): void {
   });
 }
 
-
+export async function lookupDonorController(
+  request: Request,
+  response: Response,
+): Promise<void> {
+  const parsed = donorLookupSchema.safeParse(request.body);
+  if (!parsed.success) {
+    invalidInput(response, "Invalid donor lookup data");
+    return;
+  }
+  try {
+    const result = await service.lookupDonor({
+      actor: request.user!,
+      nationalId: parsed.data.nationalId,
+      requestId: getRequestId(request),
+    });
+    response.status(200).json({
+      ...result,
+      donorId: result.donor?.id,
+      fullName: result.donor?.fullName,
+      fitness: result.registry?.fitness,
+      deferredUntil: result.registry?.deferredUntil ?? null,
+      lastDonationAt: result.registry?.lastDonationAt ?? null,
+    });
+  } catch (error) {
+    if (!handleError(error, response)) throw error;
+  }
+}
 
 export async function createDonorController(
   request: Request,
@@ -54,7 +80,7 @@ export async function createDonorController(
       data: parsed.data,
       requestId: getRequestId(request),
     });
-    response.status(201).json({ donor });
+    response.status(201).json({ id: donor.id, donor });
   } catch (error) {
     if (!handleError(error, response)) throw error;
   }
@@ -102,7 +128,7 @@ export async function createVisitController(
       donorId: parsed.data.donorId,
       requestId: getRequestId(request),
     });
-    response.status(201).json(result);
+    response.status(201).json({ ...result, id: result.visit.id });
   } catch (error) {
     if (!handleError(error, response)) throw error;
   }
