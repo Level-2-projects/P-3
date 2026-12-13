@@ -1,5 +1,5 @@
 {
-  "name": "p-3",
+  "name": "BloodNet",
   "version": "1.0.0",
   "private": true,
   "description": "A web platform that connects donors, blood centers and hospitals...",
@@ -12,13 +12,15 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "tsx watch apps/api/src/server.ts",
+    "dev": "concurrently -n api,web,bot -c cyan,green,yellow \"npm run dev:api\" \"npm run dev:web\" \"npm run dev:chatbot\"",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate",
+    "db:generate": "drizzle-kit generate",  
     "db:migrate": "drizzle-kit migrate",
     "db:check": "drizzle-kit check",
     "dev:web": "npm --workspace=apps/web run dev",
+    "dev:api": "tsx watch apps/api/src/server.ts",
+    "dev:chatbot": "apps/chatbot/.venv/bin/uvicorn app.main:create_app --factory --app-dir apps/chatbot --reload --port 8000",
     "build:web": "npm --workspace=apps/web run build"
   },
   "repository": {
@@ -26,8 +28,8 @@
     "url": "git+https://github.com/Level-2-projects/P-3.git"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Islam yasser | Hazem Gamal | Ziad Mohamed",
+  "license": "",
   "type": "module",
   "bugs": {
     "url": "https://github.com/Level-2-projects/P-3/issues"
