@@ -37,26 +37,7 @@ function invalidInput(response: Response, message: string): void {
   });
 }
 
-export async function lookupDonorController(
-  request: Request,
-  response: Response,
-): Promise<void> {
-  const parsed = donorLookupSchema.safeParse(request.body);
-  if (!parsed.success) {
-    invalidInput(response, "Invalid donor lookup data");
-    return;
-  }
-  try {
-    const result = await service.lookupDonor({
-      actor: request.user!,
-      nationalId: parsed.data.nationalId,
-      requestId: getRequestId(request),
-    });
-    response.status(200).json(result);
-  } catch (error) {
-    if (!handleError(error, response)) throw error;
-  }
-}
+
 
 export async function createDonorController(
   request: Request,

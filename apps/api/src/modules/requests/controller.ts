@@ -50,7 +50,7 @@ export async function createRequestController(
     requestId: getRequestId(request),
   });
 
-  response.status(201).json({ request: bloodRequest });
+  response.status(201).json({ ...bloodRequest, request: bloodRequest });
 }
 
 
@@ -222,7 +222,7 @@ Promise<void>{
       actor: request.user!,
       requestId,
     });
-    response.status(200).json({ request: bloodRequest });
+    response.status(200).json({ ...bloodRequest, request: bloodRequest });
   } catch (error) {
     if (error instanceof RequestNotFoundError) {
       response.status(404).json({
@@ -296,5 +296,9 @@ export async function lookupPatientController(
   response.status(200).json({
     found: patient !== null,
     patient,
+    ...(patient ? {
+      fullName: patient.fullName,
+      address: patient.address ?? undefined,
+    } : {}),
   });
 }

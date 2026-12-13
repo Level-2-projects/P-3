@@ -34,7 +34,80 @@ export async function reviewLabResult(input: {
 }
 
 export async function listLabUnits(actor: User) {
-  return repo.listLabUnits(requireCenterId(actor));
+  const rows = await repo.listLabUnits(requireCenterId(actor));
+  const units = new Map<string, {
+    id: string;
+    unitNumber: string;
+    component: string | null;
+    status: string;
+    expiryAt: Date;
+    orders: Array<{
+      id: string;
+      testCode: string;
+      current: null | {
+        id: string;
+        resultStatus: string;
+        value: string | null;
+        performedById: string;
+        performedAt: Date;
+        retestRound: number;
+        review: null | {
+          reviewerId: string;
+          decision: string;
+          reviewedAt: Date;
+        };
+      };
+    }>;
+  }>();
+  const superseded = new Set(rows.flatMap(({ result }) =>
+    result?.supersedesId ? [result.supersedesId] : [],
+  ));
+  for (const row of rows) {
+    let unit = units.get(row.unit.id);
+    if (!unit) {
+      unit = {
+        id: row.unit.id,
+        unitNumber: row.unit.unitNumber,
+        component: row.unit.component,
+        status: row.unit.status === "quarantined" ? "Quarantined" : "Blocked",
+        expiryAt: row.unit.expiryAt,
+        orders: [],
+      };
+      units.set(unit.id, unit);
+    }
+    let order = unit.orders.find((entry) => entry.id === row.order.id);
+    if (!order) {
+      order = { id: row.order.id, testCode: row.order.testCode, current: null };
+      unit.orders.push(order);
+    }
+    const result = row.result;
+    if (!result || superseded.has(result.id)) continue;
+    const current = order.current;
+    const newer = !current || result.retestRound > current.retestRound ||
+      (result.retestRound === current.retestRound &&
+        result.performedAt.getTime() > current.performedAt.getTime());
+    if (newer) {
+      order.current = {
+        id: result.id,
+        resultStatus: result.resultStatus,
+        value: result.value == null ? null : typeof result.value === "string"
+          ? result.value : JSON.stringify(result.value),
+        performedById: result.performedBy,
+        performedAt: result.performedAt,
+        retestRound: result.retestRound,
+        review: null,
+      };
+    }
+    if (order.current?.id === result.id && row.review &&
+      (!order.current.review || row.review.reviewedAt > order.current.review.reviewedAt)) {
+      order.current.review = {
+        reviewerId: row.review.reviewerId,
+        decision: row.review.decision,
+        reviewedAt: row.review.reviewedAt,
+      };
+    }
+  }
+  return [...units.values()];
 }
 
 export async function listTypingUnits(actor: User) {
