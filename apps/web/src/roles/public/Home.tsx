@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import L from 'leaflet';
+import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
 import { getCenters, getPublishedArticles } from '../../lib/api';
 import { hero } from '../../../messages/ar/hero.json';
 import { awareness } from '../../../messages/ar/awareness.json';
@@ -11,23 +14,56 @@ import { Reveal } from '../../general/components/Reveal';
 /** helper: تأخير الـ animation عند الـ mount */
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 
-/** موضع الـ marker في الخريطة التجريبية (محاكاة لحد ما نركّب خريطة حقيقية) */
-const markerPosition = (lat: number, lng: number) => ({
-  left: `${20 + (Math.abs(lng * 1e4) % 60)}%`,
-  top: `${25 + (Math.abs(lat * 1e4) % 50)}%`,
+type Center = Awaited<ReturnType<typeof getCenters>>[number];
+
+// تثبيت أيقونة Marker الافتراضية لتفادي مشاكل مسارات الصور في Vite
+const defaultMarkerIcon = L.icon({
+  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
 });
 
+L.Marker.prototype.options.icon = defaultMarkerIcon;
+
+const DEFAULT_CENTER: [number, number] = [30.0444, 31.2357]; // القاهرة كإحداثي افتراضي
+
+/** يفتح الاتجاهات في Google Maps باستخدام lat و lng */
+const getGoogleMapsDirectionsUrl = (lat: number, lng: number) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+/** يحرك الكاميرا بسلاسة إلى إحداثيات المركز المختار */
+const MapFlyTo: React.FC<{ lat?: number; lng?: number }> = ({ lat, lng }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (typeof lat === 'number' && typeof lng === 'number') {
+      map.flyTo([lat, lng], 15, { duration: 1.1 });
+    }
+  }, [lat, lng, map]);
+
+  return null;
+};
+
 export const Home: React.FC = () => {
-
-
   const [selectedGov, setSelectedGov] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState<string>('');
-  const [selectedCenter, setSelectedCenter] = useState({
+  const [selectedCenter, setSelectedCenter] = useState<{
+    id?: Center['id'];
+    name: string;
+    desc: string;
+    lat?: number;
+    lng?: number;
+  }>({
     name: locator.defaultSelectedName,
     desc: locator.defaultSelectedDesc,
   });
-  const [markerPos, setMarkerPos] = useState({ left: '50%', top: '48%' });
+
+  const mapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -45,6 +81,7 @@ export const Home: React.FC = () => {
         signal,
       ),
   });
+
   const articlesQuery = useQuery({
     queryKey: ['published-articles'],
     queryFn: ({ signal }) => getPublishedArticles(signal),
@@ -53,16 +90,24 @@ export const Home: React.FC = () => {
   const centers = centersQuery.data ?? [];
   const articles = articlesQuery.data ?? [];
 
-  const handleFocusOnMap = (name: string, lat: number, lng: number) => {
+  const activeCenter =
+    centers.find((c) => c.id === selectedCenter.id) ?? centers[0];
+
+  const activeLat = activeCenter?.lat ?? selectedCenter.lat;
+  const activeLng = activeCenter?.lng ?? selectedCenter.lng;
+
+  const handleFocusOnMap = (center: Center) => {
     setSelectedCenter({
-      name,
-      desc: `${locator.coordinatesPrefix} ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E - ${locator.connectedStatus}`,
+      id: center.id,
+      name: center.name,
+      desc: `${locator.coordinatesPrefix} ${center.lat.toFixed(4)}° N, ${center.lng.toFixed(4)}° E - ${locator.connectedStatus}`,
+      lat: center.lat,
+      lng: center.lng,
     });
-    setMarkerPos(markerPosition(lat, lng));
+
+    mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
-  const GOVERNORATES = Object.entries(locator.governorates).filter(
-    ([key]) => key !== 'all',
-  );
+
   return (
     <div
       dir="rtl"
@@ -74,7 +119,6 @@ export const Home: React.FC = () => {
         <div className="flex flex-col w-full">
           {/* 1. Hero */}
           <section className="w-full relative overflow-hidden py-space-xl">
-            {/* خلفية متحركة (زخرفة فقط) */}
             <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
               <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-primary/10 blur-3xl float-slow" />
               <div className="absolute top-1/3 -right-32 w-[360px] h-[360px] rounded-full bg-tertiary-fixed/40 blur-3xl float-slower" />
@@ -135,7 +179,7 @@ export const Home: React.FC = () => {
                 </div>
               </div>
 
-              {/* Reassurance cards (اتنقلت تحت الـ Hero مباشرة) */}
+              {/* Reassurance cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md">
                 {hero.cards.map((card, idx) => (
                   <Reveal key={idx} delay={idx * 90} className="h-full">
@@ -251,58 +295,71 @@ export const Home: React.FC = () => {
                       {locator.empty}
                     </p>
                   )}
-                  {centers.map((center, idx) => (
-                    <div
-                      key={center.id}
-                      style={delay(Math.min(idx, 6) * 70)}
-                      className="anim-rise group bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col gap-space-xs border-r-4 border-transparent hover:border-primary"
-                    >
-                      <div className="flex items-start justify-between gap-space-xs">
-                        <span className="inline-flex items-center gap-1 font-label-sm text-label-sm text-emerald-800 bg-emerald-100 px-space-sm py-0.5 rounded-full font-semibold">
-                          <span className="material-symbols-outlined text-[14px]">check_circle</span>
-                          <span>{center.badge}</span>
-                        </span>
-                      </div>
-                      <h3 className="font-title-md text-title-md text-on-surface font-bold">
-                        {center.name}
-                      </h3>
-                      <p className="font-body-md text-body-md text-secondary flex items-start gap-1">
-                        <span className="material-symbols-outlined text-[18px] text-outline shrink-0 mt-0.5">
-                          location_on
-                        </span>
-                        <span>{center.address}</span>
-                      </p>
-                      <div className="flex items-center gap-space-md font-body-sm text-body-sm text-on-surface-variant pt-1">
-                        <span
-                          className={`inline-flex items-center gap-1 ${center.isEmergency ? 'text-primary font-bold' : ''}`}
-                        >
-                          <span className="material-symbols-outlined text-[16px]">schedule</span>{' '}
-                          {center.schedule}
-                        </span>
-                        {center.extraInfo && (
-                          <span className="inline-flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[16px]">
-                              {center.extraIcon}
-                            </span>
-                            {center.extraInfo}
+                  {centers.map((center, idx) => {
+                    const isSelected = center.id === activeCenter?.id;
+                    return (
+                      <div
+                        key={center.id}
+                        style={delay(Math.min(idx, 6) * 70)}
+                        className="anim-rise group bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col gap-space-xs border-r-4 border-transparent hover:border-primary"
+                      >
+                        <div className="flex items-start justify-between gap-space-xs">
+                          <span className="inline-flex items-center gap-1 font-label-sm text-label-sm text-emerald-800 bg-emerald-100 px-space-sm py-0.5 rounded-full font-semibold">
+                            <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                            <span>{center.badge}</span>
                           </span>
-                        )}
+                        </div>
+                        <h3 className="font-title-md text-title-md text-on-surface font-bold">
+                          {center.name}
+                        </h3>
+                        <p className="font-body-md text-body-md text-secondary flex items-start gap-1">
+                          <span className="material-symbols-outlined text-[18px] text-outline shrink-0 mt-0.5">
+                            location_on
+                          </span>
+                          <span>{center.address}</span>
+                        </p>
+                        <div className="flex items-center gap-space-md font-body-sm text-body-sm text-on-surface-variant pt-1">
+                          <span
+                            className={`inline-flex items-center gap-1 ${center.isEmergency ? 'text-primary font-bold' : ''}`}
+                          >
+                            <span className="material-symbols-outlined text-[16px]">schedule</span>{' '}
+                            {center.schedule}
+                          </span>
+                          {center.extraInfo && (
+                            <span className="inline-flex items-center gap-1">
+                              <span className="material-symbols-outlined text-[16px]">
+                                {center.extraIcon}
+                              </span>
+                              {center.extraInfo}
+                            </span>
+                          )}
+                        </div>
+                        <div className="pt-space-xs flex flex-wrap items-center gap-space-sm mt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleFocusOnMap(center)}
+                            aria-pressed={isSelected}
+                            className="bg-surface-container text-on-surface py-2 px-space-md rounded-lg font-label-lg text-label-lg hover:bg-primary hover:text-on-primary aria-pressed:bg-primary aria-pressed:text-on-primary active:scale-95 transition-all flex items-center justify-center gap-1"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">map</span>
+                            <span>اعرض على الخريطة</span>
+                          </button>
+                          <a
+                            href={getGoogleMapsDirectionsUrl(center.lat, center.lng)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="border border-outline-variant text-on-surface py-2 px-space-md rounded-lg font-label-lg text-label-lg hover:border-primary hover:text-primary transition-colors flex items-center gap-1"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">directions</span>
+                            <span>{locator.directionsBtn}</span>
+                          </a>
+                        </div>
                       </div>
-                      <div className="pt-space-xs flex items-center gap-space-sm mt-1">
-                        <button
-                          type="button"
-                          onClick={() => handleFocusOnMap(center.name, center.lat, center.lng)}
-                          className="bg-surface-container text-on-surface py-2 px-space-md rounded-lg font-label-lg text-label-lg hover:bg-primary hover:text-on-primary active:scale-95 transition-all flex items-center justify-center gap-1"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">directions</span>
-                          <span>{locator.directionsBtn}</span>
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
-                {/* Map Simulation Screen (7 cols) */}
+                {/* Leaflet Map (7 cols) */}
                 <Reveal variant="right" delay={100} className="lg:col-span-7">
                   <div className="bg-surface-container-lowest rounded-xl shadow-sm p-3 flex flex-col gap-3 min-h-[520px] lg:h-[720px] relative overflow-hidden">
                     <div className="flex items-center justify-between gap-space-sm z-10 bg-surface-container-lowest/90 backdrop-blur-md p-space-sm rounded-lg shadow-sm transition-shadow focus-within:shadow-md focus-within:ring-2 focus-within:ring-primary/40">
@@ -320,85 +377,50 @@ export const Home: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="relative flex-1 w-full rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center">
-                      <svg
-                        className="absolute inset-0 w-full h-full object-cover opacity-80"
-                        preserveAspectRatio="none"
-                        viewBox="0 0 800 600"
-                        xmlns="http://www.w3.org/2000/svg"
+                    <div
+                      ref={mapRef}
+                      className="relative flex-1 w-full min-h-[420px] rounded-lg overflow-hidden bg-slate-100 z-0"
+                    >
+                      <MapContainer
+                        center={
+                          typeof activeLat === 'number' && typeof activeLng === 'number'
+                            ? [activeLat, activeLng]
+                            : DEFAULT_CENTER
+                        }
+                        zoom={typeof activeLat === 'number' ? 15 : 6}
+                        scrollWheelZoom={true}
+                        className="w-full h-full z-0"
                       >
-                        <rect fill="#e2edfd" height="600" width="800" />
-                        <path
-                          d="M 0,180 Q 250,140 500,210 T 800,190 L 800,600 L 0,600 Z"
-                          fill="#f8fafc"
+                        <TileLayer
+                          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                         />
-                        <path
-                          className="draw"
-                          pathLength={1}
-                          style={delay(200)}
-                          d="M 120,600 L 120,240 Q 180,220 340,230 L 780,260"
-                          fill="none"
-                          stroke="#cbd5e1"
-                          strokeWidth="12"
-                        />
-                        <path
-                          className="draw"
-                          pathLength={1}
-                          style={delay(600)}
-                          d="M 340,230 L 340,600"
-                          fill="none"
-                          stroke="#cbd5e1"
-                          strokeWidth="10"
-                        />
-                        <path
-                          className="draw"
-                          pathLength={1}
-                          style={delay(1000)}
-                          d="M 40,210 Q 200,240 420,330 T 780,520"
-                          fill="none"
-                          stroke="#fcd34d"
-                          strokeWidth="5"
-                        />
-                      </svg>
-
-                      {/* Marker متحرك: بينزلق للمركز المختار */}
-                      <div
-                        aria-hidden="true"
-                        style={markerPos}
-                        className="map-marker absolute -translate-x-1/2 -translate-y-full z-[5]"
-                      >
-                        <div className="relative flex flex-col items-center">
-                          <span className="absolute -bottom-1 w-8 h-8 rounded-full bg-primary/30 pulse-ring" />
-                          <span className="material-symbols-outlined marker-bounce text-primary text-[40px] drop-shadow-lg [font-variation-settings:'FILL'_1]">
-                            location_on
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Active Info Card Overlay: بيعمل re-animate مع كل اختيار */}
-                      <div
-                        key={selectedCenter.name}
-                        className="anim-pop absolute top-4 left-4 max-w-xs bg-surface-container-lowest/95 backdrop-blur-md p-space-sm rounded-xl shadow-lg border border-surface-container z-10 flex flex-col gap-1"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-label-sm text-label-sm text-primary font-bold">
-                            {locator.selectedCenterLabel}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-semibold">
-                            <span className="relative flex h-1.5 w-1.5">
-                              <span className="pulse-ring absolute inset-0 rounded-full bg-emerald-500" />
-                              <span className="relative h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                            </span>
-                            {locator.openNowBadge}
-                          </span>
-                        </div>
-                        <h4 className="font-title-md text-title-md text-on-surface font-bold text-sm">
-                          {selectedCenter.name}
-                        </h4>
-                        <p className="font-body-sm text-body-sm text-secondary text-xs">
-                          {selectedCenter.desc}
-                        </p>
-                      </div>
+                        <MapFlyTo lat={activeLat} lng={activeLng} />
+                        {centers.map((center) => (
+                          <Marker
+                            key={center.id}
+                            position={[center.lat, center.lng]}
+                            eventHandlers={{
+                              click: () => handleFocusOnMap(center),
+                            }}
+                          >
+                            <Popup>
+                              <div dir="rtl" className="flex flex-col gap-1 text-right">
+                                <strong className="text-sm font-bold">{center.name}</strong>
+                                <span className="text-xs text-slate-600">{center.address}</span>
+                                <a
+                                  href={getGoogleMapsDirectionsUrl(center.lat, center.lng)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xs font-semibold text-blue-600 underline mt-1"
+                                >
+                                  {locator.directionsBtn}
+                                </a>
+                              </div>
+                            </Popup>
+                          </Marker>
+                        ))}
+                      </MapContainer>
                     </div>
                   </div>
                 </Reveal>
