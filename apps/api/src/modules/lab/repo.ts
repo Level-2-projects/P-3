@@ -18,7 +18,8 @@ import type {
   ReleaseApprovalInput,
   UnitDecisionInput,
 } from "./schema.js";
-
+ 
+import {patientSamples, offers, bloodRequests, institutions}from "../../core/db/schema/index.js";
 const ABO_VALUES = ["A", "B", "AB", "O"];
 const RH_VALUES = ["positive", "negative"];
 const BLOOD_GROUP_TESTS = ["ABO/Rh", "ABO", "Rh"];
@@ -573,4 +574,70 @@ export async function listTypingUnits(centerId: string) {
       ),
     )
     .orderBy(bloodUnits.expiryAt, bloodUnits.unitNumber);
+}
+
+export async function listReleaseQueue(centerId: string, stage: "release" | "decision") {
+  const rows = await db
+    .select({ unit: bloodUnits, order: labTestOrders, result: labResults, review: labResultReviews })
+    .from(bloodUnits)
+    .innerJoin(labTestOrders, eq(labTestOrders.unitId, bloodUnits.id))
+    .leftJoin(labResults, eq(labResults.orderId, labTestOrders.id))
+    .leftJoin(labResultReviews, eq(labResultReviews.resultId, labResults.id))
+    .where(and(
+      eq(bloodUnits.centerId, centerId),
+      inArray(bloodUnits.status, stage === "release" ? ["quarantined"] : ["blocked", "returned", "recalled"]),
+    ))
+    .orderBy(bloodUnits.expiryAt, labResults.retestRound);
+
+  const units = new Map<string, { unit: typeof bloodUnits.$inferSelect; tests: Map<string, object & { reviewed: boolean }> }>();
+  for (const { unit, order, result, review } of rows) {
+    const u = units.get(unit.id) ?? { unit, tests: new Map() };
+    units.set(unit.id, u);
+    // الترتيب بـ retestRound فآخر نتيجة هي اللي بتفضل
+    u.tests.set(order.id, {
+      testCode: order.testCode,
+      resultStatus: result?.resultStatus ?? null,
+      value: result?.value ? Object.values(result.value as object).join(" ") : null,
+      reviewed: review?.decision === "confirmed",
+    });
+  }
+
+  return [...units.values()]
+    .map(({ unit, tests }) => ({
+      id: unit.id,
+      unitNumber: unit.unitNumber,
+      component: unit.component,
+      bloodGroup: unit.abo && unit.rh ? `${unit.abo}${unit.rh === "positive" ? "+" : "-"}` : null,
+      status: unit.status[0]!.toUpperCase() + unit.status.slice(1),
+      expiryAt: unit.expiryAt,
+      results: [...tests.values()],
+    }))
+    .filter((u) => stage === "decision" || u.results.every((r) => r.reviewed));
+}
+
+export async function listPatientSamples(centerId: string) {
+  const rows = await db
+    .select({ s: patientSamples, requestId: offers.requestId, institutionName: institutions.name })
+    .from(patientSamples)
+    .innerJoin(offers, eq(offers.id, patientSamples.offerId))
+    .innerJoin(bloodRequests, eq(bloodRequests.id, offers.requestId))
+    .innerJoin(institutions, eq(institutions.id, bloodRequests.institutionId))
+    .where(and(
+      eq(offers.centerId, centerId),
+      eq(offers.status, "approved"),
+      inArray(patientSamples.status, ["accepted", "typing_pending_review"]),
+    ));
+
+  return rows.map(({ s, requestId, institutionName }) => ({
+    id: s.id,
+    offerId: s.offerId,
+    requestReference: requestId,
+    institutionName,
+    receivedAt: s.receivedAt,
+    status: s.status === "accepted" ? "accepted" : "typed",
+    typedAbo: s.typedAbo,
+    typedRh: s.typedRh && (s.typedRh === "positive" ? "+" : "-"),
+    typingId: s.id,
+    typedById: s.typedBy,
+  }));
 }

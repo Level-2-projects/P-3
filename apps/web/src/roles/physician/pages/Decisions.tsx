@@ -9,7 +9,7 @@ import { errorMessage } from '../../../lib/apiErrors';
 import { donorsApi, type DonorVisit } from '../../../lib/api';
 import { PhysicianLayout, QueueView } from '../shared';
 import en from '../../../../messages/en/physician.json';
-
+import { useAuth } from '../../../general/hooks/useAuth';
 const m = en.Physician.decisions;
 const d = m.decision;
 const col = m.collection;
@@ -39,13 +39,24 @@ const DecisionForm: React.FC<{ visit: DonorVisit }> = ({ visit }) => {
   const [choice, setChoice] = useState<Choice | ''>('');
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
-  const needsReason = choice === 'defer' || choice === 'reject';
+  const [until, setUntil] = useState('');
+  const failed = visit.failedRules ?? [];
+  const needsReason = choice === 'defer' || choice === 'reject' || (choice === 'accept' && failed.length > 0);
   const save = useIdempotentMutation(
-    (_: void, key) => donorsApi.decideVisit(visit.id, { decision: choice, reasonCode: needsReason ? reason : undefined, note: note.trim() || undefined }, { idempotencyKey: key }),
+    (_: void, key) => donorsApi.decideVisit(visit.id, {
+      decision: choice === 'accept' ? 'accepted' : 'deferred',
+      medicalReasonCode: needsReason ? reason : undefined,
+      deferredUntil: choice === 'defer' && until ? new Date(until).toISOString() : undefined,
+    }, { idempotencyKey: key }),
     { invalidate: KEY },
   );
   // No accept without recorded checks.
-  const valid = !!choice && (!needsReason || !!reason) && (choice !== 'accept' || !!visit.assessment);
+  const valid =
+    !!choice &&
+    (!needsReason || !!reason) &&
+    (choice !== 'accept' || !!visit.assessment) &&
+    (choice !== 'defer' || !!until);
+
   return (
     <SectionCard title={d.title} icon="gavel">
       <div className="space-y-space-md">
@@ -58,12 +69,23 @@ const DecisionForm: React.FC<{ visit: DonorVisit }> = ({ visit }) => {
           ))}
         </div>
         {needsReason && (
-          <Field label={d.reason} htmlFor="reason" required>
-            <select id="reason" value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls}>
-              <option value="">{d.reasonSelect}</option>
-              {Object.entries(d.reasons).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-          </Field>
+          <div className="space-y-space-sm">
+            <Field label={d.reason} htmlFor="reason" required>
+              <select id="reason" value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls}>
+                <option value="">{d.reasonSelect}</option>
+                {Object.entries(d.reasons).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </Field>
+            {choice === 'defer' && (
+              <input
+                type="date"
+                aria-label="Deferred until"
+                value={until}
+                onChange={(e) => setUntil(e.target.value)}
+                className={inputCls}
+              />
+            )}
+          </div>
         )}
         <Field label={d.note} htmlFor="note">
           <input id="note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className={inputCls} autoComplete="off" />
@@ -76,17 +98,23 @@ const DecisionForm: React.FC<{ visit: DonorVisit }> = ({ visit }) => {
 };
 
 const CollectionForm: React.FC<{ visit: DonorVisit }> = ({ visit }) => {
+  const { user } = useAuth();
   const [bag, setBag] = useState('');
   const [volume, setVolume] = useState('450');
   const ml = Number(volume);
   const volumeOk = ml >= 300 && ml <= 550;
   const save = useIdempotentMutation(
-    (_: void, key) => donorsApi.recordCollection({ visitId: visit.id, bagNumber: bag.trim(), volumeMl: ml }, { idempotencyKey: key }),
+    (_: void, key) => donorsApi.recordCollection({
+      visitId: visit.id,
+      unitNumber: bag.trim(),
+      responsiblePhysicianId: user!.id,
+      expiryAt: new Date(Date.now() + 34 * 86_400_000).toISOString(),
+    }, { idempotencyKey: key }),
     { invalidate: KEY },
   );
   return (
     <SectionCard title={col.title} icon="water_drop">
-      <form noValidate className="space-y-space-md" onSubmit={(e) => { e.preventDefault(); if (bag.trim() && volumeOk && !save.isPending) save.mutate(); }}>
+      <form noValidate className="space-y-space-md" onSubmit={(e) => { e.preventDefault(); if (bag.trim() && volumeOk && user?.id && !save.isPending) save.mutate(); }}>
         <Field label={col.bag} htmlFor="bag" required>
           <input id="bag" value={bag} onChange={(e) => setBag(e.target.value)} className={`${inputCls} font-mono`} autoComplete="off" autoFocus />
         </Field>
@@ -94,7 +122,7 @@ const CollectionForm: React.FC<{ visit: DonorVisit }> = ({ visit }) => {
           <input id="volume" value={volume} onChange={(e) => setVolume(e.target.value)} className={`${inputCls} font-mono`} inputMode="numeric" />
         </Field>
         {save.isError && <ErrorAlert message={errorMessage(save.error)} />}
-        <button type="submit" className={btnPrimary} disabled={!bag.trim() || !volumeOk || save.isPending}>{save.isPending ? col.submitting : col.submit}</button>
+        <button type="submit" className={btnPrimary} disabled={!bag.trim() || !volumeOk || !user?.id || save.isPending}>{save.isPending ? col.submitting : col.submit}</button>
       </form>
     </SectionCard>
   );
@@ -104,6 +132,7 @@ export const PhysicianDecisions: React.FC = () => {
   const [tab, setTab] = useState<'review' | 'collect'>('review');
   const [selected, setSelected] = useState<string | null>(null);
   const review = tab === 'review';
+
   const query = useQuery({
     queryKey: [...KEY, tab],
     queryFn: ({ signal }) => donorsApi.listVisits(review ? 'screening' : 'accepted', signal),

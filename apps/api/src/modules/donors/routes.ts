@@ -39,10 +39,9 @@ router.post(
   requireRole("center_physician"),
   controller.decideVisitController,
 );
-router.post(
-  "/donations",
-  requireRole("reception_nurse"),
-  controller.recordDonationController,
-);
+
+router.get("/visits", requireRole("center_physician"), controller.listVisitsController);
+
+router.post("/donations", requireRole("reception_nurse", "center_physician"), controller.recordDonationController);
 
 export default router;

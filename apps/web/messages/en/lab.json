@@ -18,7 +18,7 @@
         "HCV_Ab": "HCV Ab (hepatitis C)",
         "HIV_1_2_Ab": "HIV 1+2 Ab",
         "Syphilis_Ab": "Syphilis Ab",
-        "ABO_RH": "ABO and Rh group"
+        "ABO/Rh": "ABO and Rh group"
       },
       "resultStatus": {
         "negative": "Negative",

@@ -8,9 +8,10 @@ import { componentLabel } from '../../../general/constants/blood';
 import { useIdempotentMutation } from '../../../general/hooks/useIdempotentMutation';
 import { formatDateTime } from '../../../general/utils/formatters';
 import { errorMessage } from '../../../lib/apiErrors';
-import { testingApi, type ReleaseUnit } from '../../../lib/api';
+import { inventoryApi, testingApi, type ReleaseUnit } from '../../../lib/api';
 import { ResultPill, testLabel } from '../../lab/shared';
 import { PhysicianLayout, QueueView } from '../shared';
+
 import en from '../../../../messages/en/physician.json';
 
 const m = en.Physician.release;
@@ -24,7 +25,10 @@ const UnitDetail: React.FC<{ unit: ReleaseUnit; canRelease: boolean }> = ({ unit
     { onSuccess: () => setConfirming(false), invalidate: KEY },
   );
   const discard = useIdempotentMutation(
-    (_: void, key) => testingApi.decideUnit(u.id, { decision: 'discard', reasonCode: reason }, { idempotencyKey: key }),
+    (_: void, key) =>
+      u.status === 'Blocked'
+        ? testingApi.decideUnit(u.id, { decision: 'discard', reasonCode: reason }, { idempotencyKey: key })
+        : inventoryApi.evaluateUnit(u.id, { outcome: 'discard', reasonCode: reason }, { idempotencyKey: key }),
     { invalidate: KEY },
   );
   // UI guard only. The server runs the full release gate (G1 to G9).
@@ -69,7 +73,39 @@ const UnitDetail: React.FC<{ unit: ReleaseUnit; canRelease: boolean }> = ({ unit
           <button type="button" className={btnDanger} disabled={!reason || busy} onClick={() => discard.mutate()}>{discard.isPending ? m.discarding : m.discardSubmit}</button>
         </div>
       </SectionCard>
+      {canRelease && (
+        <button type="button" className={btnPrimary} disabled={!clean || busy} onClick={() => setConfirming(true)}>{m.release}</button>
+      )}
 
+      {u.status !== 'Quarantined' && (
+        <SectionCard title={m.discardTitle} icon="delete">
+          <div className="space-y-space-md">
+            <Field label={m.reason} htmlFor="discard-reason" required>
+              <select id="discard-reason" value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls}>
+                <option value="">{m.reasonSelect}</option>
+                {Object.entries(m.reasons).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </Field>
+            {discard.isError && <ErrorAlert message={errorMessage(discard.error)} />}
+            <button type="button" className={btnDanger} disabled={!reason || busy} onClick={() => discard.mutate()}>{discard.isPending ? m.discarding : m.discardSubmit}</button>
+          </div>
+        </SectionCard>
+      )}
+
+      {u.status !== 'Quarantined' && (
+        <SectionCard title={m.discardTitle} icon="delete">
+          <div className="space-y-space-md">
+            <Field label={m.reason} htmlFor="discard-reason" required>
+              <select id="discard-reason" value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls}>
+                <option value="">{m.reasonSelect}</option>
+                {Object.entries(m.reasons).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </Field>
+            {discard.isError && <ErrorAlert message={errorMessage(discard.error)} />}
+            <button type="button" className={btnDanger} disabled={!reason || busy} onClick={() => discard.mutate()}>{discard.isPending ? m.discarding : m.discardSubmit}</button>
+          </div>
+        </SectionCard>
+      )}
       <ConfirmModal
         open={confirming}
         title={m.confirmTitle}

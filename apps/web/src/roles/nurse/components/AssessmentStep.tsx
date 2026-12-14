@@ -13,7 +13,9 @@ import en from '../../../../messages/en/nurse.json';
 const m = en.Nurse.intake.assessment;
 const FIELDS = Object.keys(m.fields) as (keyof AssessmentValues)[];
 
+
 export const AssessmentStep: React.FC<{ visitId: string; onDone: () => void }> = ({ visitId, onDone }) => {
+
   const { register, handleSubmit, formState: { errors } } = useForm<AssessmentValues>({
     resolver: zodResolver(assessmentSchema),
     defaultValues: { weight: '', hb: '', systolic: '', diastolic: '', pulse: '', temperature: '' },
@@ -21,12 +23,15 @@ export const AssessmentStep: React.FC<{ visitId: string; onDone: () => void }> =
   const save = useIdempotentMutation(
     (v: AssessmentValues, key) =>
       donorsApi.recordAssessment(visitId, {
+        questionnaireVersion: '1.0',
+        answers: [],
         weightKg: Number(v.weight), hbGdl: Number(v.hb), systolic: Number(v.systolic),
         diastolic: Number(v.diastolic), pulse: Number(v.pulse), temperatureC: Number(v.temperature),
       }, { idempotencyKey: key }),
     { onSuccess: onDone },
   );
   return (
+
     <SectionCard title={m.title} icon="monitor_heart">
       <form noValidate onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-space-md">
         <p className="font-body-sm text-body-sm text-secondary">{m.hint}</p>

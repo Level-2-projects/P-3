@@ -33,6 +33,11 @@ export async function reviewLabResult(input: {
   return repo.reviewLabResult(input);
 }
 
+function formatGroup(value: unknown) {
+  const { abo, rh } = value as { abo: string; rh: string };
+  return `${abo}${rh === "positive" ? "+" : "-"}`;
+}
+
 export async function listLabUnits(actor: User) {
   const rows = await repo.listLabUnits(requireCenterId(actor));
   const units = new Map<string, {
@@ -90,8 +95,7 @@ export async function listLabUnits(actor: User) {
       order.current = {
         id: result.id,
         resultStatus: result.resultStatus,
-        value: result.value == null ? null : typeof result.value === "string"
-          ? result.value : JSON.stringify(result.value),
+        value: result.value == null ? null : formatGroup(result.value),
         performedById: result.performedBy,
         performedAt: result.performedAt,
         retestRound: result.retestRound,

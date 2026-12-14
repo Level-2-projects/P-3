@@ -47,7 +47,8 @@ export const requestsApi = {
     apiRequest<T>(`/offers/${seg(offerId, 'offerId')}/patient-identity`, { signal, retries: 0 }),
 
   recordTyping: <T = unknown>(sampleId: string, body: JsonObject, opts?: MutationOptions) =>
-    action<T>(`/samples/${seg(sampleId, 'sampleId')}/typing`, body, opts),
+  action<T>(`/samples/${seg(sampleId, 'sampleId')}/typing`,
+    { ...body, rh: body.rh === '+' ? 'positive' : 'negative' }, opts),
 
   reviewTyping: <T = unknown>(typingId: string, body: JsonObject, opts?: MutationOptions) =>
     action<T>(`/typing/${seg(typingId, 'typingId')}/review`, body, opts),
@@ -57,4 +58,5 @@ export const requestsApi = {
 
   reviewCrossmatch: <T = unknown>(crossmatchId: string, body: JsonObject, opts?: MutationOptions) =>
     action<T>(`/crossmatch/${seg(crossmatchId, 'crossmatchId')}/review`, body, opts),
+  
 };

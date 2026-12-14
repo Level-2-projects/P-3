@@ -142,3 +142,23 @@ export async function recordDonation(input: {
 }) {
   return repo.recordDonation(input);
 }
+
+
+export async function listVisits(actor: User, status: "screening" | "accepted") {
+  if (!actor.centerId) return [];
+  const rows = await repo.listVisits(actor.centerId, status);
+  return rows.map(({ visit, donor, a, lastDonationAt }) => ({
+    id: visit.id,
+    status: visit.status,
+    arrivedAt: visit.visitAt,
+    lastDonationAt,
+    donorName: decryptDonorField(donor.fullNameEnc, "full_name"),
+    assessment: a && {
+      weightKg: Number(a.weightKg), hbGdl: Number(a.hbGDl),
+      systolic: Number(a.systolic), diastolic: Number(a.diastolic),
+      pulse: Number(a.pulse), temperatureC: Number(a.temperatureC),
+    },
+    failedRules: ((a?.ruleResults ?? []) as { code: string; status: string }[])
+      .filter((r) => r.status === "failed").map((r) => r.code),
+  }));
+}

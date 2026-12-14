@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { asc , and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { db } from "../../core/DB_connection.js";
 import {
   assessments,
@@ -919,4 +919,15 @@ export async function recordDonation(input: {
     );
     return { donation, unit, labTestOrders: orders, donorCardNo };
   });
+}
+export async function listVisits(centerId: string, status: "screening" | "accepted") {
+  return db
+    .select({ visit: visits, donor: donors, a: assessments, lastDonationAt: donorRegistry.lastDonationAt })
+    .from(visits)
+    .innerJoin(donors, eq(donors.id, visits.donorId))
+    .leftJoin(assessments, eq(assessments.visitId, visits.id))
+    .leftJoin(donorRegistry, eq(donorRegistry.idIdx, donors.nationalIdIdx))
+    .where(and(eq(visits.centerId, centerId), eq(visits.status, status)))
+    .orderBy(asc(visits.visitAt))
+    .limit(100);
 }

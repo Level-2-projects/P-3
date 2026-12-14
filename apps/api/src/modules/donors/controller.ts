@@ -235,3 +235,10 @@ export async function recordDonationController(
     if (!handleError(error, response)) throw error;
   }
 }
+
+
+export async function listVisitsController(request: Request, response: Response): Promise<void> {
+  const status = request.query.status;
+  if (status !== "screening" && status !== "accepted") return invalidInput(response, "Invalid status");
+  response.status(200).json({ items: await service.listVisits(request.user!, status) });
+}

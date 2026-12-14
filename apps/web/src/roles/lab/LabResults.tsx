@@ -62,24 +62,28 @@ const EntryGrid: React.FC<{ unit: LabUnit }> = ({ unit }) => {
   const [note, setNote] = useState('');
   const set = (id: string, v: string) => setValues((s) => ({ ...s, [id]: v }));
 
-  const save = useLabAction(
-    (payload: JsonObject) => testingApi.enterResult(unit.id, payload, { idempotencyKey: newIdempotencyKey() }),
-    () => { setValues({}); setNote(''); },
-  );
-
+const save = useLabAction(
+  async () => {
+    for (const o of pending) {
+      const v = values[o.id]!;
+      const isGroup = o.testCode === ABO_RH_CODE;
+      const status = isGroup ? 'determined' : v;
+      await testingApi.enterResult(unit.id, {
+        orderId: o.id,
+        resultStatus: status,
+        value: isGroup ? { abo: v.slice(0, -1), rh: v.endsWith('+') ? 'positive' : 'negative' } : undefined,
+        reason: note.trim() || (status === 'negative' || status === 'determined' ? undefined : 'non_negative_screening'),
+      });
+    }
+  },
+  () => { setValues({}); setNote(''); },
+);
   const complete = pending.length > 0 && pending.every((o) => !!values[o.id]);
   const blocking = pending.some((o) => o.testCode !== ABO_RH_CODE && values[o.id] && values[o.id] !== 'negative');
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    save.mutate({
-      results: pending.map((o) =>
-        o.testCode === ABO_RH_CODE
-          ? { orderId: o.id, resultStatus: 'determined', value: values[o.id] }
-          : { orderId: o.id, resultStatus: values[o.id] },
-      ),
-      note: note.trim() || undefined,
-    });
+    save.mutate();
   };
 
   return (

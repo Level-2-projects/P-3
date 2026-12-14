@@ -2,8 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { labApi, type LabOrder, type LabUnit } from '../../lib/api';
 
 /** Test code of the blood-group typing order (Appendix A: ABO/Rh). Confirm the real code with the backend. */
-export const ABO_RH_CODE = 'ABO_RH';
-
+export const ABO_RH_CODE = 'ABO/Rh';
 export const useLabUnits = () =>
   useQuery({ queryKey: ['lab', 'units'], queryFn: ({ signal }) => labApi.listUnits(signal), select: (d) => d.items, refetchInterval: 15_000 });
 

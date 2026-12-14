@@ -4,7 +4,7 @@ import { ErrorAlert } from '../../../general/components/states';
 import { SectionCard } from '../../../general/components/surface';
 import { useIdempotentMutation } from '../../../general/hooks/useIdempotentMutation';
 import { errorMessage } from '../../../lib/apiErrors';
-import { donorsApi } from '../../../lib/api';
+import { donorsApi, isApiError } from '../../../lib/api';
 import en from '../../../../messages/en/nurse.json';
 
 const m = en.Nurse.intake.consent;
@@ -12,13 +12,23 @@ const m = en.Nurse.intake.consent;
 const ITEMS = [
   { key: 'donation', type: 'donation' },
   { key: 'testing', type: 'testing_notification' },
-  { key: 'data', type: 'data' },
+  { key: 'data', type: null }, // الباك لسه مفيهوش النوع ده
 ] as const;
+
 
 export const ConsentStep: React.FC<{ visitId: string; onDone: () => void }> = ({ visitId, onDone }) => {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const save = useIdempotentMutation(
-    (_: void, key) => donorsApi.recordConsents(visitId, { consents: ITEMS.map((i) => ({ type: i.type })) }, { idempotencyKey: key }),
+    async (_: void, key) => {
+      for (const { type } of ITEMS) {
+        if (!type) continue;
+        try {
+          await donorsApi.recordConsents(visitId, { type, formVersion: '1.0' }, { idempotencyKey: `${key}-${type}` });
+        } catch (e) {
+          if (!(isApiError(e) && e.code === 'CONSENT_ALREADY_RECORDED')) throw e;
+        }
+      }
+    },
     { onSuccess: onDone },
   );
   return (

@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { requireRole } from "../../core/auth/require-role.js";
 import * as controller from "./controller.js";
-
+import { listReleaseQueue } from "./repo.js";
+import {listPatientSamples} from "./repo.js";
 const router = Router();
 
 router.post(
@@ -30,5 +31,16 @@ router.get(
   requireRole("lab_tech"),
   controller.listTypingUnitsController,
 );
+router.get("/release-queue", requireRole("center_physician"), async (request, response) => {
+  const stage = request.query.stage === "decision" ? "decision" : "release";
+  const centerId = request.user!.centerId;
+  response.json({ items: centerId ? await listReleaseQueue(centerId, stage) : [] });
+});
+
+
+router.get("/lab/typing", requireRole("lab_tech"), async (request, response) => {
+  const centerId = request.user!.centerId;
+  response.json({ items: centerId ? await listPatientSamples(centerId) : [] });
+});
 
 export default router;

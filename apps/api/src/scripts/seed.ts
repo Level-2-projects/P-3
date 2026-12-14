@@ -195,19 +195,14 @@ async function ensureCenter(
   address?: string,
 ) {
   let [center] = await db.select().from(bloodCenters).where(eq(bloodCenters.name, name)).limit(1);
-  if (!center) {
-    [center] = await db
-      .insert(bloodCenters)
-      .values({
-        name,
-        type,
-        institutionId,
-        latitude: lat !== null ? String(lat) : null,
-        longitude: lng !== null ? String(lng) : null,
-        ...(address ? { address } : {}),
-      } as never)
-      .returning();
-  }
+  const values = {
+    name, type, institutionId, status: "active" as const,
+    latitude: lat !== null ? String(lat) : null,
+    longitude: lng !== null ? String(lng) : null,
+  };
+  [center] = center
+    ? await db.update(bloodCenters).set(values).where(eq(bloodCenters.id, center.id)).returning()
+    : await db.insert(bloodCenters).values(values).returning();
   const from = new Date();
   const to = new Date(Date.now() + 3 * 365 * 24 * 3600 * 1000);
   for (const activity of activities) {
@@ -242,9 +237,18 @@ for (const bb of SEED_DATA.blood_banks) {
     : bb.name.includes("المستشفى الرئيسي الجامعي")
       ? "مستشفيات جامعة القاهرة"
       : "BloodNet Admin";
-  const institutionId = instByName.get(linkedInstName) ?? adminInst.id;
 
-  const isCollection = bb.name.includes("تجميع") || bb.name.includes("Collection");
+  const isCollection = [
+    "المركز الاقليمى لنقل الدم وتجميع البلازما بدار السلام",
+    "المركز القومى لنقل الدم National Blood Transfusion Center",
+    "بنك الدم فرع كوم الدكة",
+    "المركز الإقليمي لنقل الدم بدمنهور",
+  ].includes(bb.name);
+
+  const gov = cleanGov(bb.governorate);
+  const institutionId = isCollection
+    ? (await ensureInstitution(`مديرية الصحة - ${gov}`, "health_body", gov)).id
+    : instByName.get(linkedInstName) ?? adminInst.id;
   const centerType: "collection" | "storage" = isCollection ? "collection" : "storage";
   const activities: Array<"collect" | "test" | "store" | "issue"> = isCollection
     ? ["collect", "test"]
@@ -388,13 +392,13 @@ if (!activePolicy) {
     P("donor.hb.min", "medical", 12.5, "g/dL", "", "up"),
     P("donor.temp.max_c", "medical", 37.5, "C", "", "down"),
     P("donor.pulse", "medical", { min: 50, max: 100 }, "bpm", "", "narrow"),
-    P("donor.bp", "medical", { systolic: { min: 90, max: 180 }, diastolic: { min: 50, max: 100 } }, "mmHg"),
     P("donor.interval.days", "medical", 90, "days", "male", "up"),
     P("donor.interval.days", "medical", 120, "days", "female", "up"),
     P("lab.required_tests", "medical", ["HBsAg", "HCV_Ab", "HIV_1_2_Ab", "Syphilis_Ab", "ABO/Rh"], "list", "", "add_only"),
     P("unit.shelf_life.days", "medical", 35, "days", "whole_blood", "down"),
     P("unit.storage.temp_c", "medical", { min: 2, max: 6 }, "C", "red_cells", "narrow"),
     P("ops.offer.fulfillment_deadline_min", "ops", 120, "min"),
+    P("donor.bp", "medical", { systolic: { min: 90, max: 180 }, diastolic: { min: 50, max: 100 } }, "mmHg", "", "narrow"),
   ]);
   console.log("active policy v1 created");
 }

@@ -10,6 +10,7 @@ import { locator } from '../../../messages/ar/locator.json';
 import { Header } from '../../general/components/Header';
 import { Footer } from '../../general/components/Footer';
 import { Reveal } from '../../general/components/Reveal';
+import { BloodDropAnimation } from '../../general/components/BloodDropAnimation';
 
 /** helper: تأخير الـ animation عند الـ mount */
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
@@ -119,81 +120,89 @@ export const Home: React.FC = () => {
       <main className="w-full pt-20 bg-background min-h-screen">
         <div className="flex flex-col w-full">
           {/* 1. Hero */}
-          <section className="w-full relative overflow-hidden py-space-xl">
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-              <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-primary/10 blur-3xl float-slow" />
-              <div className="absolute top-1/3 -right-32 w-[360px] h-[360px] rounded-full bg-tertiary-fixed/40 blur-3xl float-slower" />
-              <svg
-                className="absolute bottom-6 inset-x-0 w-full h-24 text-primary/25"
-                viewBox="0 0 1200 120"
-                preserveAspectRatio="none"
-                fill="none"
-              >
-                <path
-                  className="ecg"
-                  pathLength={1}
-                  d="M0 60 H380 L410 60 L430 20 L460 100 L480 40 L495 60 H760 L785 60 L805 10 L835 110 L855 45 L870 60 H1200"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+         <section className="w-full relative overflow-hidden py-space-xl">
+  {/* Background elements */}
+  <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+    <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-primary/10 blur-3xl float-slow" />
+    <div className="absolute top-1/3 -right-32 w-[360px] h-[360px] rounded-full bg-tertiary-fixed/40 blur-3xl float-slower" />
+    <svg
+      className="absolute bottom-6 inset-x-0 w-full h-24 text-primary/25"
+      viewBox="0 0 1200 120"
+      preserveAspectRatio="none"
+      fill="none"
+    >
+      <path
+        className="ecg"
+        pathLength={1}
+        d="M0 60 H380 L410 60 L430 20 L460 100 L480 40 L495 60 H760 L785 60 L805 10 L835 110 L855 45 L870 60 H1200"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </div>
 
-            <div className="relative max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-lg">
-                <div className="flex flex-col gap-space-sm max-w-3xl">
-                  <h1
-                    style={delay(120)}
-                    className="anim-rise font-headline-xl text-headline-xl text-on-surface tracking-tight"
-                  >
-                    {hero.title}
-                  </h1>
-                  <p
-                    style={delay(240)}
-                    className="anim-rise font-body-lg text-body-lg text-secondary"
-                  >
-                    {hero.subtitle}
-                  </p>
-                  <div
-                    style={delay(360)}
-                    className="anim-rise flex flex-wrap items-center gap-space-md pt-space-xs"
-                  >
-                    <a
-                      className="btn-shine group inline-flex items-center gap-space-xs bg-primary-container text-on-primary px-space-xl py-space-sm rounded-lg font-label-lg text-label-lg shadow-md hover:bg-primary hover:shadow-lg hover:-translate-y-0.5 transition-all active:scale-95"
-                      href="#centers-locator"
-                    >
-                      <span className="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:scale-125">
-                        location_on
-                      </span>
-                      <span>{hero.ctaButton}</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
+  <div className="relative max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+    {/* الصف العلوي: النص على اليمين والأنيميشن على الشمال */}
+    <div className="flex flex-col lg:flex-row items-center justify-between gap-space-lg">
+      {/* قسم النصوص والزرار */}
+      <div className="flex flex-col gap-space-sm max-w-2xl">
+        <h1
+          style={delay(120)}
+          className="anim-rise font-headline-xl text-headline-xl text-on-surface tracking-tight"
+        >
+          {hero.title}
+        </h1>
+        <p
+          style={delay(240)}
+          className="anim-rise font-body-lg text-body-lg text-secondary"
+        >
+          {hero.subtitle}
+        </p>
+        <div
+          style={delay(360)}
+          className="anim-rise flex flex-wrap items-center gap-space-md pt-space-xs"
+        >
+          <a
+            className="btn-shine group inline-flex items-center gap-space-xs bg-primary-container text-on-primary px-space-xl py-space-sm rounded-lg font-label-lg text-label-lg shadow-md hover:bg-primary hover:shadow-lg hover:-translate-y-0.5 transition-all active:scale-95"
+            href="#centers-locator"
+          >
+            <span className="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:scale-125">
+              location_on
+            </span>
+            <span>{hero.ctaButton}</span>
+          </a>
+        </div>
+      </div>
 
-              {/* Reassurance cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md">
-                {hero.cards.map((card, idx) => (
-                  <Reveal key={idx} delay={idx * 90} className="h-full">
-                    <div className="group h-full bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col gap-space-xs relative overflow-hidden">
-                      <span className="absolute top-0 inset-x-0 h-1 bg-primary origin-right scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />
-                      <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary group-hover:scale-110 group-hover:-rotate-6 transition-all duration-300">
-                        <span className="material-symbols-outlined text-[24px]">{card.icon}</span>
-                      </div>
-                      <h3 className="font-title-md text-title-md text-on-surface pt-space-xs font-bold">
-                        {card.title}
-                      </h3>
-                      <p className="font-body-md text-body-md text-secondary">
-                        {card.description}
-                      </p>
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
+      {/* قسم أنيميشن نقطة الدم */}
+      <div className="w-full max-w-[360px] lg:w-[400px] shrink-0 flex justify-center">
+        <BloodDropAnimation />
+      </div>
+    </div>
+
+    {/* Reassurance cards */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md">
+      {hero.cards.map((card, idx) => (
+        <Reveal key={idx} delay={idx * 90} className="h-full">
+          <div className="group h-full bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col gap-space-xs relative overflow-hidden">
+            <span className="absolute top-0 inset-x-0 h-1 bg-primary origin-right scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />
+            <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary group-hover:scale-110 group-hover:-rotate-6 transition-all duration-300">
+              <span className="material-symbols-outlined text-[24px]">{card.icon}</span>
             </div>
-          </section>
+            <h3 className="font-title-md text-title-md text-on-surface pt-space-xs font-bold">
+              {card.title}
+            </h3>
+            <p className="font-body-md text-body-md text-secondary">
+              {card.description}
+            </p>
+          </div>
+        </Reveal>
+      ))}
+    </div>
+  </div>
+</section>
 
           {/* 2. Regional Centers Locator & Map */}
           <section className="w-full py-space-xl" id="centers-locator">
