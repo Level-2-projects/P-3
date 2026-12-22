@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [
+      "vitest/globals",
+      "@testing-library/jest-dom"
+    ]
+  },
+  "extends": "./tsconfig.json",
+  "include": [
+    "tests",
+    "messages",
+    "src/vite-env.d.ts",
+    "vitest.config.ts"
+  ]
+}

@@ -1,0 +1,1 @@
+{"python.terminal.useEnvFile":true,"python.testing.cwd":"${workspaceFolder}/apps/chatbot","python.testing.pytestArgs":["apps/chatbot/tests"],"python.testing.pytestEnabled":true,"python.testing.unittestEnabled":false,"testing.automaticallyOpenTestResults":"neverOpen","vitest.rootConfig":"vitest.config.ts"}

@@ -1,0 +1,9 @@
+{
+  "Forbidden": {
+    "type": "Access denied",
+    "description": "Your account does not have permission to open this page. If you think this is a mistake, ask your administrator to check your role.",
+    "workspace": "Go to my workspace",
+    "signIn": "Sign in",
+    "home": "Home"
+  }
+} 

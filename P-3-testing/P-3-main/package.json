@@ -1,0 +1,71 @@
+{
+  "name": "BloodNet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A web platform that connects donors, blood centers and hospitals...",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web,bot -c cyan,green,yellow \"npm run dev:api\" \"npm run dev:web\" \"npm run dev:chatbot\"",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:check": "drizzle-kit check",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "dev:api": "tsx watch apps/api/src/server.ts",
+    "dev:chatbot": "apps/chatbot/.venv/bin/uvicorn app.main:create_app --factory --app-dir apps/chatbot --reload --port 8000",
+    "build:web": "npm --workspace=apps/web run build",
+    "test": "vitest run && npm run test:chatbot",
+    "test:api": "vitest run --project api",
+    "test:web": "vitest run --project web",
+    "test:chatbot": "node scripts/run-chatbot-tests.mjs",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:integration": "cd apps/api && vitest run --config vitest.integration.config.ts",
+    "typecheck:tests": "tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p apps/web/tsconfig.test.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Level-2-projects/P-3.git"
+  },
+  "keywords": [],
+  "author": "Islam yasser | Hazem Gamal | Ziad Mohamed",
+  "license": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Level-2-projects/P-3/issues"
+  },
+  "homepage": "https://github.com/Level-2-projects/P-3#readme",
+  "dependencies": {
+    "@types/cors": "^2.8.19",
+    "argon2": "^0.45.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.8",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "leaflet": "^1.9.4",
+    "postgres": "^3.4.9",
+    "react-leaflet": "^5.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.5",
+    "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.1.0",
+    "drizzle-kit": "^0.31.11",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

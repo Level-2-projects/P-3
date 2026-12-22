@@ -1,0 +1,118 @@
+{"Physician": {
+      "nav": {
+        "decisions": "Donor decisions",
+        "release": "Unit release"
+      },
+      "common": {
+        "retry": "Retry",
+        "cancel": "Cancel"
+      },
+      "decisions": {
+        "title": "Donor decisions",
+        "subtitle": "Review the checks, decide if the donor can give blood today, then record the collection.",
+        "tabs": {
+          "review": "To review",
+          "collect": "To collect"
+        },
+        "listReview": "Visits waiting for a decision",
+        "listCollect": "Accepted donors",
+        "emptyReviewTitle": "No visits waiting",
+        "emptyReviewBody": "Visits appear here after the nurse finishes the checks.",
+        "emptyCollectTitle": "No collections waiting",
+        "emptyCollectBody": "Accepted donors appear here.",
+        "pickTitle": "Select a visit",
+        "pickBody": "Choose a visit from the list.",
+        "arrived": "Arrived",
+        "lastDonation": "Last donation",
+        "never": "None on record",
+        "checks": {
+          "title": "Pre-donation checks",
+          "none": "No checks recorded.",
+          "weight": "Weight",
+          "hb": "Hemoglobin",
+          "bp": "Blood pressure",
+          "pulse": "Pulse",
+          "temperature": "Temperature"
+        },
+        "decision": {
+          "title": "Decision",
+          "accept": "Accept",
+          "defer": "Defer",
+          "reject": "Reject",
+          "reason": "Reason",
+          "reasonSelect": "Select a reason",
+          "reasons": {
+            "low_hb": "Low hemoglobin",
+            "low_weight": "Low weight",
+            "blood_pressure": "Blood pressure out of range",
+            "pulse": "Pulse out of range",
+            "temperature": "Temperature out of range",
+            "recent_donation": "Donated too recently",
+            "medication": "Medication",
+            "illness": "Recent illness",
+            "risk_history": "Risk history",
+            "other": "Other"
+          },
+          "note": "Note (optional)",
+          "submit": "Record decision",
+          "submitting": "Saving…",
+          "errors": {
+            "decision": "Choose a decision.",
+            "reason": "Select a reason.",
+            "note": "Keep it under 200 characters."
+          }
+        },
+        "collection": {
+          "title": "Record collection",
+          "bag": "Bag number",
+          "volume": "Volume (mL)",
+          "submit": "Record collection",
+          "submitting": "Saving…",
+          "errors": {
+            "bag": "Enter the bag number.",
+            "volume": "Volume must be between 300 and 550 mL."
+          }
+        }
+      },
+      "release": {
+        "title": "Unit release",
+        "subtitle": "Release tested units to stock, or discard units that cannot be used.",
+        "tabs": {
+          "release": "Ready to release",
+          "decision": "Needs a decision"
+        },
+        "listRelease": "Tested units",
+        "listDecision": "Blocked, returned and recalled units",
+        "emptyReleaseTitle": "No units waiting",
+        "emptyReleaseBody": "Units appear here when every test is entered and reviewed.",
+        "emptyDecisionTitle": "Nothing to decide",
+        "emptyDecisionBody": "Units that need a decision appear here.",
+        "pickTitle": "Select a unit",
+        "pickBody": "Choose a unit from the list.",
+        "expires": "Expires",
+        "results": "Test results",
+        "noResults": "No results on record.",
+        "reviewed": "Reviewed",
+        "awaitingReview": "Awaiting review",
+        "pending": "Not entered",
+        "release": "Release unit",
+        "releasing": "Releasing…",
+        "confirmTitle": "Release this unit?",
+        "confirmBody": "The unit moves to stock and can be offered to hospitals. This cannot be undone.",
+        "confirmBtn": "Release",
+        "discard": "Discard",
+        "discardTitle": "Discard this unit",
+        "reason": "Reason",
+        "reasonSelect": "Select a reason",
+        "reasons": {
+          "reactive_result": "Reactive test result",
+          "damaged": "Damaged bag",
+          "contamination": "Suspected contamination",
+          "temperature_deviation": "Temperature deviation",
+          "expired": "Expired",
+          "other": "Other"
+        },
+        "discardSubmit": "Discard unit",
+        "discarding": "Saving…"
+      }
+    }}

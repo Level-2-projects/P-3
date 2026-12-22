@@ -1,0 +1,147 @@
+/* =========================================================
+   BloodNet – motion system
+   استورده في main.tsx:  import './styles/animations.css';
+   ========================================================= */
+
+html { scroll-behavior: smooth; }
+[id] { scroll-margin-top: 5.5rem; } /* ارتفاع الـ Header + مسافة */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Scroll reveal (مع <Reveal/>) ---------- */
+.reveal {
+  opacity: 0;
+  transition:
+    opacity 0.8s var(--ease-out) var(--reveal-delay, 0ms),
+    transform 0.8s var(--ease-out) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal[data-variant='up']    { transform: translateY(32px); }
+.reveal[data-variant='left']  { transform: translateX(-40px); }
+.reveal[data-variant='right'] { transform: translateX(40px); }
+.reveal[data-variant='scale'] { transform: scale(0.92); }
+.reveal.is-visible { opacity: 1; transform: none; will-change: auto; }
+
+/* ---------- Entrance on mount ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-100%); }
+  to   { opacity: 1; transform: none; }
+}
+.anim-rise { animation: rise 0.8s var(--ease-out) var(--d, 0ms) both; }
+.anim-pop  { animation: pop 0.45s var(--ease-out) both; }
+.anim-drop { animation: drop-in 0.7s var(--ease-out) both; }
+
+/* ---------- Ambient (خلفية الـ Hero) ---------- */
+@keyframes float-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(24px, -30px, 0) scale(1.06); }
+}
+@keyframes float-b {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50%      { transform: translate3d(-18px, 22px, 0) rotate(6deg); }
+}
+@keyframes spin     { to { transform: rotate(360deg); } }
+@keyframes spin-rev { to { transform: rotate(-360deg); } }
+
+.float-slow   { animation: float-a 9s ease-in-out infinite; }
+.float-slower { animation: float-b 13s ease-in-out infinite; }
+.spin-slow    { animation: spin 48s linear infinite; }
+.spin-slow-rev{ animation: spin-rev 64s linear infinite; }
+
+/* ---------- نبض القلب (اللوجو / الأيقونات) ---------- */
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14%      { transform: scale(1.12); }
+  28%      { transform: scale(1); }
+  42%      { transform: scale(1.08); }
+  70%      { transform: scale(1); }
+}
+.heartbeat { animation: heartbeat 2.4s ease-in-out infinite; transform-origin: center; }
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.45; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.pulse-ring { animation: pulse-ring 2.6s var(--ease-out) var(--d, 0ms) infinite; }
+
+/* ---------- خط ECG + طرق الخريطة (stroke draw) ----------
+   لازم الـ path يكون عليه pathLength="1" */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 2.4s var(--ease-out) var(--d, 0ms) forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.ecg {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ecg 5s linear infinite;
+}
+@keyframes ecg {
+  0%   { stroke-dashoffset: 1; }
+  55%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+
+/* ---------- Skeleton ---------- */
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgba(0,0,0,0.05) 25%, rgba(0,0,0,0.10) 37%, rgba(0,0,0,0.05) 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 0.5rem;
+}
+
+/* ---------- Button shine ---------- */
+.btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.btn-shine::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.8s var(--ease-out);
+  z-index: -1;
+}
+.btn-shine:hover::after { transform: translateX(120%); }
+
+/* ---------- Map marker ---------- */
+.map-marker {
+  transition: left 0.9s var(--ease-out), top 0.9s var(--ease-out);
+}
+@keyframes marker-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+.marker-bounce { animation: marker-bounce 1.6s ease-in-out infinite; }
+
+/* ---------- Header scroll progress ---------- */
+.scroll-progress { transform-origin: right; will-change: transform; }
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .anim-rise, .anim-pop, .anim-drop, .float-slow, .float-slower,
+  .spin-slow, .spin-slow-rev, .heartbeat, .pulse-ring, .draw, .ecg,
+  .skeleton, .marker-bounce {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

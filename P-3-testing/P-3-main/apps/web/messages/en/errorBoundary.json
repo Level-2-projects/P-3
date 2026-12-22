@@ -1,0 +1,10 @@
+{
+  "ErrorBoundary": {
+    "error": "Unexpected error",
+    "type": "Something went wrong",
+    "description": "The page stopped working. Your data is safe. Reload the page, and if it happens again, tell your administrator.",
+    "reload": "Reload page",
+    "home": "Home",
+    "details": "Error details (development only)"
+  }
+}

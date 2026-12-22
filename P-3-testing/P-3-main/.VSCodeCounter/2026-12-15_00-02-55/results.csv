@@ -1,0 +1,25 @@
+"filename", "language", "MS SQL", "JSON", "comment", "blank", "total"
+"/home/eya/IdeaProjects/P-3/db/functions/transition_unit.sql", "MS SQL", 131, 0, 0, 20, 151
+"/home/eya/IdeaProjects/P-3/db/functions/unit_release_ready.sql", "MS SQL", 214, 0, 0, 21, 235
+"/home/eya/IdeaProjects/P-3/db/migrations/0000_last_weapon_omega.sql", "MS SQL", 95, 0, 6, 0, 101
+"/home/eya/IdeaProjects/P-3/db/migrations/0001_wild_magma.sql", "MS SQL", 168, 0, 11, 0, 179
+"/home/eya/IdeaProjects/P-3/db/migrations/0002_same_skullbuster.sql", "MS SQL", 134, 0, 10, 0, 144
+"/home/eya/IdeaProjects/P-3/db/migrations/0003_cute_dust.sql", "MS SQL", 29, 0, 2, 0, 31
+"/home/eya/IdeaProjects/P-3/db/migrations/0004_optimal_colleen_wing.sql", "MS SQL", 148, 0, 1, 16, 165
+"/home/eya/IdeaProjects/P-3/db/migrations/0005_lab_block_transition.sql", "MS SQL", 7, 0, 0, 1, 8
+"/home/eya/IdeaProjects/P-3/db/migrations/0006_loving_juggernaut.sql", "MS SQL", 1, 0, 0, 0, 1
+"/home/eya/IdeaProjects/P-3/db/migrations/0007_panoramic_purifiers.sql", "MS SQL", 13, 0, 1, 0, 14
+"/home/eya/IdeaProjects/P-3/db/migrations/0008_fixed_rachel_grey.sql", "MS SQL", 2, 0, 0, 0, 2
+"/home/eya/IdeaProjects/P-3/db/migrations/0009_release_gate.sql", "MS SQL", 257, 0, 2, 26, 285
+"/home/eya/IdeaProjects/P-3/db/migrations/0010_new_the_liberteens.sql", "MS SQL", 120, 0, 7, 0, 127
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/0000_snapshot.json", "JSON", 0, 814, 0, 0, 814
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/0001_snapshot.json", "JSON", 0, 2204, 0, 0, 2204
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/0002_snapshot.json", "JSON", 0, 3359, 0, 0, 3359
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/0003_snapshot.json", "JSON", 0, 3604, 0, 0, 3604
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/0004_snapshot.json", "JSON", 0, 3703, 0, 0, 3703
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/0006_snapshot.json", "JSON", 0, 3710, 0, 0, 3710
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/0007_snapshot.json", "JSON", 0, 3826, 0, 0, 3826
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/0008_snapshot.json", "JSON", 0, 3845, 0, 0, 3845
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/0010_snapshot.json", "JSON", 0, 4761, 0, 0, 4761
+"/home/eya/IdeaProjects/P-3/db/migrations/meta/_journal.json", "JSON", 0, 83, 0, 0, 83
+"Total", "-", 1319, 29909, 40, 84, 31352

@@ -1,0 +1,326 @@
+{
+    "Bank": {
+      "nav": {
+        "inbox": "Inbox",
+        "offers": "Offers",
+        "fulfilment": "Fulfilment",
+        "inventory": "Inventory"
+      },
+      "common": {
+        "retry": "Retry",
+        "cancel": "Cancel",
+        "close": "Close",
+        "loadMore": "Load more",
+        "units": "units",
+        "estimate": "estimate",
+        "tooFar": "Too far",
+        "expired": "Expired",
+        "daysLeft": "d left"
+      },
+      "unitStatus": {
+        "Quarantined": "Quarantined",
+        "Blocked": "Blocked",
+        "Released": "Released",
+        "Reserved": "Reserved",
+        "Issued": "Issued",
+        "InTransit": "In transit",
+        "Received": "Received",
+        "Returned": "Returned",
+        "Recalled": "Recalled",
+        "Expired": "Expired",
+        "Discarded": "Discarded"
+      },
+      "offerStatus": {
+        "offered": "Waiting for doctor",
+        "approved": "Approved",
+        "sample_accepted": "Sample accepted",
+        "matched": "Crossmatched",
+        "issued": "Issued",
+        "dispatched": "Dispatched",
+        "received": "Received",
+        "declined": "Declined",
+        "expired": "Expired",
+        "released": "Released",
+        "failed": "Failed",
+        "returned": "Returned"
+      },
+      "lookup": {
+        "label": "Unit lookup",
+        "placeholder": "Scan or type a unit number",
+        "button": "Find unit"
+      },
+      "unit": {
+        "title": "Unit",
+        "component": "Component",
+        "expiry": "Expires",
+        "label": "Label code",
+        "history": "History",
+        "noEvents": "No events recorded.",
+        "late": "Late entry",
+        "expiryException": "This unit expired outside the center. It cannot be accepted as valid.",
+        "printLabel": "Unit label",
+        "recall": "Recall donation",
+        "recallTitle": "Recall this donation?",
+        "recallBody": "Every released or reserved unit from this donation goes to Recalled. Reserved units cancel their offers.",
+        "recallHint": "Issued and in-transit units are not covered. Recall is incomplete in the demo.",
+        "recallReason": "Reason",
+        "recallReasonError": "Give a reason (at least 5 characters).",
+        "recallConfirm": "Recall",
+        "recalling": "Recalling…"
+      },
+      "inbox": {
+        "badge": "Bank operations",
+        "title": "Incoming requests",
+        "subtitle": "Answer requests routed to your center. Fulfil approved offers and watch expiry.",
+        "listTitle": "Requests",
+        "tabs": {
+          "new": "To answer",
+          "answered": "Answered"
+        },
+        "emptyNewTitle": "No requests waiting",
+        "emptyNewBody": "New requests appear here when the system routes them to your center.",
+        "emptyAnsweredTitle": "No answered requests",
+        "respond": "Respond",
+        "respondBy": "Respond within",
+        "timeUp": "Time is up",
+        "inStock": "in stock",
+        "viewAll": "View all",
+        "stats": {
+          "incoming": "Requests to answer",
+          "toFulfil": "Offers to fulfil",
+          "toRemove": "Units to remove",
+          "expiring": "Expiring in {n} days"
+        },
+        "panels": {
+          "fulfil": "To fulfil",
+          "expiry": "Expiry warnings"
+        },
+        "nothingToFulfil": "No approved offers yet.",
+        "noExpiring": "No units are close to expiry.",
+        "next": "Next",
+        "allDone": "Done"
+      },
+      "respond": {
+        "title": "Answer request",
+        "submit": "Send answer",
+        "submitting": "Sending…",
+        "accept": "Offer the full quantity",
+        "acceptHint": "Matching units are reserved for the hospital until the hold ends.",
+        "partial": "Offer part of it",
+        "partialHint": "The rest of the request keeps being routed to other centers.",
+        "decline": "Decline",
+        "declineHint": "The request moves on to other centers.",
+        "qtyrequested": "Units to offer",
+        "qtyrequestedError": "Enter a number from 1 to {max}.",
+        "reason": "Reason",
+        "reasonSelect": "Select a reason",
+        "declineReasons": {
+          "no_stock": "No matching stock",
+          "reserved": "Stock is reserved for other requests",
+          "too_far": "Too far to deliver in time",
+          "other": "Other"
+        },
+        "lowStock": "You have {n} matching units in stock. Offer part of it instead."
+      },
+      "offers": {
+        "badge": "Bank operations",
+        "title": "Offers",
+        "subtitle": "Offers you made, and where each one stands.",
+        "tabs": {
+          "waiting": "Waiting for doctor",
+          "active": "In fulfilment",
+          "closed": "Closed"
+        },
+        "emptyTitle": "Nothing here",
+        "emptyBody": "Offers appear in this list as they move along.",
+        "holdLeft": "Held for the doctor:",
+        "holdEnded": "Hold ended",
+        "partial": "Partial",
+        "open": "Open in fulfilment"
+      },
+      "fulfilment": {
+        "badge": "Bank operations",
+        "title": "Fulfilment",
+        "subtitle": "Verify the paper form, accept the sample, type, issue and dispatch.",
+        "listTitle": "Approved offers",
+        "emptyListTitle": "Nothing to fulfil",
+        "emptyListBody": "Approved offers appear here.",
+        "pickTitle": "Select an offer",
+        "pickBody": "Choose an offer to continue its fulfilment.",
+        "allDone": "All steps done",
+        "deadline": "Deadline",
+        "overdue": "Overdue",
+        "working": "Working…",
+        "done": "Done",
+        "steps": {
+          "paper": "Paper form",
+          "sample": "Sample",
+          "typing": "Typing",
+          "crossmatch": "Crossmatch",
+          "issue": "Issue",
+          "dispatch": "Dispatch"
+        },
+        "paper": {
+          "title": "Paper request form",
+          "hint": "Check the stamp and the signature on the printed request form before anything else.",
+          "confirm": "The form is signed and stamped by the hospital",
+          "button": "Mark as verified",
+          "doneText": "The signed and stamped form was verified."
+        },
+        "sample": {
+          "title": "Patient sample",
+          "hint": "Check the tube against the request form.",
+          "edta": "The tube is an EDTA tube",
+          "label": "The label on the tube matches the request form",
+          "button": "Accept sample",
+          "doneText": "The sample was accepted."
+        },
+        "typing": {
+          "title": "Patient typing",
+          "hint": "Record the patient's ABO and Rh. A second person must review it.",
+          "needSample": "Accept the sample first.",
+          "record": "Record typing",
+          "typed": "Typed as",
+          "review": "Confirm typing",
+          "selfReview": "A different person must review your typing."
+        },
+        "crossmatch": {
+          "title": "Crossmatch",
+          "hint": "The lab records and reviews the crossmatch. Each unit must be compatible and reviewed before issue.",
+          "none": "No units are reserved.",
+          "expires": "expires",
+          "pending": "Waiting for the lab",
+          "compatible": "Compatible",
+          "incompatible": "Not compatible",
+          "awaitingReview": "Waiting for review"
+        },
+        "identity": {
+          "title": "Patient identity",
+          "hint": "Needed to check the tube label. Every view is recorded in the audit log.",
+          "show": "Show identity",
+          "modalTitle": "Patient identity",
+          "auditNote": "This view is audited.",
+          "name": "Name",
+          "nationalId": "National ID",
+          "address": "Address"
+        },
+        "issue": {
+          "title": "Issue units",
+          "button": "Issue units",
+          "needs": "Issue is blocked until the four steps above are done.",
+          "receipt": "Receipt form"
+        },
+        "handover": {
+          "title": "Handover and dispatch",
+          "hint": "Record who takes the units, then dispatch the shipment.",
+          "receiverType": "Receiver",
+          "receiver": {
+            "courier": "Courier",
+            "relative": "Patient's relative",
+            "hospital_staff": "Hospital staff"
+          },
+          "receiverName": "Receiver name",
+          "idChecked": "I checked the receiver's ID",
+          "record": "Record handover",
+          "recorded": "Handover recorded"
+        },
+        "dispatch": {
+          "button": "Dispatch shipment",
+          "waiting": "Dispatched. The hospital confirms each unit on arrival."
+        }
+      },
+      "inventory": {
+        "badge": "Stock",
+        "title": "Inventory",
+        "subtitle": "Stock, expiry and removal, returned units and the storage temperature.",
+        "tabs": {
+          "stock": "Stock",
+          "expiry": "Expiry and removal",
+          "evaluation": "Evaluation",
+          "temperature": "Temperature log"
+        },
+        "cols": {
+          "unit": "Unit",
+          "group": "Group",
+          "component": "Component",
+          "status": "Status",
+          "expiry": "Expiry"
+        },
+        "stock": {
+          "allGroups": "All groups",
+          "allComponents": "All components",
+          "allStatuses": "All statuses",
+          "emptyTitle": "No units found",
+          "emptyBody": "Change the filters."
+        },
+        "expiry": {
+          "expiredTitle": "Expired: remove from storage",
+          "expiringTitle": "Expiring soon",
+          "remove": "Confirm removal",
+          "confirmTitle": "Confirm removal from storage?",
+          "confirmBody": "Confirm that this expired unit was physically removed from storage.",
+          "confirmBtn": "Confirm removal",
+          "emptyExpired": "No expired units.",
+          "emptyExpiring": "No units expire in this window."
+        },
+        "evaluation": {
+          "title": "Returned and recalled units",
+          "hint": "A returned or recalled unit never goes back to stock automatically. Evaluate it first.",
+          "emptyTitle": "Nothing to evaluate",
+          "emptyBody": "Returned and recalled units appear here.",
+          "evaluate": "Evaluate",
+          "modalTitle": "Evaluate unit",
+          "outcome": "Outcome",
+          "outcomes": {
+            "pass": "Passed: back to quarantine",
+            "fail": "Failed: keep for physician decision",
+            "discard": "Discard"
+          },
+          "reason": "Reason",
+          "select": "Select a reason",
+          "submit": "Record evaluation",
+          "submitting": "Saving…",
+          "reasons": {
+            "visual_ok": "Visual check passed",
+            "temperature_ok": "Temperature log reviewed",
+            "damaged": "Damaged bag",
+            "temperature_deviation": "Temperature deviation",
+            "contamination": "Suspected contamination",
+            "other": "Other"
+          }
+        },
+        "temperature": {
+          "title": "Log a reading",
+          "recent": "Recent readings",
+          "device": "Device",
+          "value": "Temperature (°C)",
+          "action": "Action taken",
+          "actionHint": "Optional. Fill it in if the reading is out of range.",
+          "submit": "Save reading",
+          "submitting": "Saving…",
+          "deviation": "Out of range",
+          "ok": "In range",
+          "emptyTitle": "No readings yet",
+          "emptyBody": "Readings you log appear here.",
+          "cols": {
+            "time": "Time",
+            "device": "Device",
+            "value": "Reading",
+            "status": "Status",
+            "action": "Action"
+          },
+          "errors": {
+            "device": "Enter the device name.",
+            "value": "Enter a temperature between -50 and 60.",
+            "action": "Keep it under 200 characters."
+          }
+        }
+      },
+      "print": {
+        "print": "Print",
+        "back": "Back",
+        "number": "No.",
+        "invalid": "This document does not exist."
+      }
+    }
+}

@@ -1,0 +1,141 @@
+{
+     "Lab": {
+      "nav": {
+        "queue": "Queue",
+        "results": "Results",
+        "crossmatch": "Typing and crossmatch"
+      },
+      "common": {
+        "retry": "Retry"
+      },
+      "scan": {
+        "label": "Unit lookup",
+        "placeholder": "Scan or type a unit number",
+        "button": "Open unit"
+      },
+      "tests": {
+        "HBsAg": "HBsAg (hepatitis B)",
+        "HCV_Ab": "HCV Ab (hepatitis C)",
+        "HIV_1_2_Ab": "HIV 1+2 Ab",
+        "Syphilis_Ab": "Syphilis Ab",
+        "ABO/Rh": "ABO and Rh group"
+      },
+      "resultStatus": {
+        "negative": "Negative",
+        "reactive": "Reactive",
+        "invalid": "Invalid",
+        "inconclusive": "Inconclusive",
+        "determined": "Determined"
+      },
+      "queue": {
+        "badge": "Lab",
+        "title": "Lab queue",
+        "subtitle": "Units waiting for results, results waiting for a second person, and the bench work for patient samples.",
+        "stats": {
+          "entry": "Units awaiting results",
+          "review": "Results awaiting review",
+          "typing": "Patient samples to type",
+          "crossmatch": "Crossmatches waiting"
+        },
+        "panels": {
+          "entry": "Enter results",
+          "review": "Review results",
+          "bench": "Patient samples"
+        },
+        "viewAll": "View all",
+        "nothing": "Nothing is waiting.",
+        "testsLeft": "{n} tests left",
+        "toReview": "{n} to review"
+      },
+      "results": {
+        "badge": "Lab",
+        "title": "Results",
+        "subtitle": "Enter every required test for a unit, then a different technician reviews them.",
+        "tabs": {
+          "enter": "Enter results",
+          "review": "Review"
+        },
+        "listEntry": "Units awaiting results",
+        "listReview": "Units awaiting review",
+        "emptyEntryTitle": "No units waiting",
+        "emptyEntryBody": "New units appear here after collection.",
+        "emptyReviewTitle": "Nothing to review",
+        "emptyReviewBody": "Results entered by someone else appear here.",
+        "pickTitle": "Select a unit",
+        "pickBody": "Choose a unit, or scan its code above.",
+        "notFoundTitle": "Unit not in the lab queue",
+        "notFoundBody": "It may have no tests left, or belong to another center.",
+        "expires": "Expires",
+        "retest": "Retest round {n}",
+        "reviewed": "Reviewed",
+        "awaitingReview": "Awaiting review",
+        "openReview": "Open in review",
+        "nothingToEnter": "All results for this unit are entered and reviewed.",
+        "grid": {
+          "title": "Required tests",
+          "hint": "Results cannot be edited after saving. A correction needs a retest authorized by the physician.",
+          "keys": "Keys: N negative · R reactive · I invalid · C inconclusive",
+          "note": "Note (optional)",
+          "blockWarn": "A result that is not negative blocks this unit.",
+          "submit": "Save results",
+          "submitting": "Saving…",
+          "saved": "Results saved."
+        },
+        "review": {
+          "title": "Technical review",
+          "hint": "Check each result against the instrument printout. You cannot review results you entered.",
+          "confirm": "Confirm",
+          "confirming": "Confirming…",
+          "confirmAll": "Confirm all",
+          "mine": "You entered this result."
+        }
+      },
+      "crossmatch": {
+        "badge": "Lab",
+        "title": "Typing and crossmatch",
+        "subtitle": "Type patient samples, then crossmatch the reserved units. A second person reviews both.",
+        "tabs": {
+          "typing": "Patient typing",
+          "crossmatch": "Crossmatch"
+        },
+        "typing": {
+          "listTitle": "Patient samples",
+          "emptyTitle": "No samples waiting",
+          "emptyBody": "Accepted samples appear here.",
+          "received": "Received",
+          "awaitingTyping": "Waiting for typing",
+          "awaitingReview": "Waiting for review",
+          "record": "Record typing",
+          "recording": "Saving…",
+          "typed": "Typed as",
+          "review": "Confirm typing",
+          "reviewing": "Confirming…",
+          "selfReview": "A different person must review your typing."
+        },
+        "xm": {
+          "listTitle": "Reserved units",
+          "emptyTitle": "No crossmatches waiting",
+          "emptyBody": "Reserved units appear here once the patient sample is typed.",
+          "patient": "Patient",
+          "unit": "Unit",
+          "expires": "expires",
+          "notJudged": "The system does not decide compatibility. Record the result of your test.",
+          "noTyping": "The patient's typing must be reviewed before the crossmatch.",
+          "method": "Method",
+          "methods": {
+            "immediate_spin": "Immediate spin",
+            "antiglobulin": "Antiglobulin",
+            "electronic": "Electronic"
+          },
+          "result": "Result",
+          "compatible": "Compatible",
+          "incompatible": "Not compatible",
+          "record": "Record crossmatch",
+          "recording": "Saving…",
+          "review": "Confirm crossmatch",
+          "reviewing": "Confirming…",
+          "selfReview": "A different person must review your crossmatch."
+        }
+      }
+    }
+}
